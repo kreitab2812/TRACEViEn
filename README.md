@@ -1,4 +1,4 @@
-# ViEnTransformerProofreading
+# ViEnFanyi
 
 Hiệu đính câu tiếng Việt và tiếng Anh bằng **mT5-small**. Người dùng chọn ngôn ngữ, nhập một câu và nhận lại câu đã sửa trong cùng ngôn ngữ. Ví dụ, với đầu vào tiếng Việt `Trang sẻ ở lại đến trưa.`, checkpoint hiện tại trả về `Trang sẽ ở lại đến trưa.`
 
