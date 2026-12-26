@@ -4,6 +4,8 @@ Hiệu đính câu tiếng Việt và tiếng Anh bằng **mT5-small**. Người
 
 Đây là phần mô hình và suy luận của bài tập lớn môn Xử lý ngôn ngữ tự nhiên. Repo cung cấp công cụ dòng lệnh, hàm Python để tích hợp, dữ liệu thử nghiệm và mã tái tạo kết quả. Trên bộ kiểm tra tự soạn gồm 16 câu, checkpoint `constrained-varied` khớp đáp án **14/16** và sửa nhầm **1/8** câu vốn đúng.
 
+> **Hướng mới: dịch máy Anh–Việt.** Thư mục [`mt/`](mt/) chứa khung lấy mẫu MTet, train Transformer from scratch (vanilla và kiến trúc hiện đại hơn) và đánh giá trên FLORES bằng spBLEU, chrF++, COMET. Xem [`docs/mt-pipeline.md`](docs/mt-pipeline.md). Phần còn lại của README mô tả hệ thống hiệu đính ban đầu.
+
 ## Chạy thử
 
 Chạy các lệnh từ thư mục gốc của repo. Nếu máy đã có môi trường `.venv` và checkpoint `artifacts/constrained-varied/`, có thể thử ngay:

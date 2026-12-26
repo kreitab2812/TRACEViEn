@@ -3,3 +3,5 @@ __pycache__/
 artifacts/
 .ipynb_checkpoints/
 .DS_Store
+data_mt/
+runs/

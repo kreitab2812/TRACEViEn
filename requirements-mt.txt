@@ -1,0 +1,6 @@
+# Phần dịch máy (thư mục mt/). Cài thêm sau requirements.txt.
+datasets>=3.0
+sacrebleu>=2.4
+sentencepiece>=0.2.0
+# Chỉ cần khi chấm COMET (mt.evaluate --comet); nên cài trên máy có GPU.
+# unbabel-comet>=2.2
