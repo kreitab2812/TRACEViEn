@@ -1,0 +1,49 @@
+{
+  "args": {
+    "train_pairs": 20000,
+    "val_pairs": 1000,
+    "min_words": 5,
+    "max_words": 100,
+    "seed": 42
+  },
+  "sizes": {
+    "train_pairs": 20000,
+    "val_pairs": 821,
+    "test_flores": 1012,
+    "dev_flores": 997,
+    "test_opus": 2000
+  },
+  "train_filter": {
+    "qua_ngan": 475127,
+    "giu_lai": 333553,
+    "lech_so_cau": 94568,
+    "trung_lap": 32560,
+    "lech_so": 21289,
+    "lech_do_dai": 16002,
+    "sai_ngon_ngu": 10766,
+    "gop_thoai": 8188,
+    "ky_tu_rac": 7859,
+    "qua_dai": 37,
+    "trung_test": 34,
+    "rong": 17
+  },
+  "val_filter": {
+    "giu_lai": 821,
+    "qua_ngan": 683,
+    "lech_so_cau": 322,
+    "lech_do_dai": 45,
+    "lech_so": 44,
+    "sai_ngon_ngu": 31,
+    "ky_tu_rac": 30,
+    "gop_thoai": 24
+  },
+  "sha256": {
+    "dev.flores.jsonl": "c466113f307f5064715a29e9eb669b09fce5b38e3d427d40c1bbc46e59320fc7",
+    "sft.train.jsonl": "187caa49758eb9de207e896e48f0a9b0b0c0341d94bedf42ccda4b37f1a1de1d",
+    "sft.val.jsonl": "99ec8402e62699fd1d02d5db294d7a9376d288df5ba9bf8a0fe74f9a78375647",
+    "test.flores.jsonl": "0204435c5e95bc4c11b2f7d92600f09da5a4de13d53a51745f24bae753e4e76b",
+    "test.opus.jsonl": "f9c1081e73f72bd2441974095150637be43a6ee33d88c893965678c11f3b1a08",
+    "train.jsonl": "4f70eda8c7645414f3bf141bbd37ec44d872fcbf2550f8a8c465199909dcfd6c",
+    "val.jsonl": "faf6837d48fd816a6dfaccbbcd02136d397cd2e9f3f329fa100289cbbbaa0595"
+  }
+}

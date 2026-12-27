@@ -1,0 +1,8 @@
+.venv-btl/
+.cache/
+models/
+data/raw/
+data/*.jsonl
+outputs/
+results/
+__pycache__/
