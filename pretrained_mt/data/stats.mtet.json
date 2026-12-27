@@ -51,5 +51,10 @@
     "nguong_nll": 1.448,
     "giu_lai": 20000,
     "sha256": "957c41cb226080cdb7006836a898da2b1c9930a0c9811015bb63f496bf43a784"
+  },
+  "train_strict": {
+    "nguong_nll": 0.82,
+    "giu_lai": 10000,
+    "sha256": "4b2061b55f23846e20a222b76ad67f95be5b1ba9447d9ded1da6ce1223cdf83b"
   }
 }

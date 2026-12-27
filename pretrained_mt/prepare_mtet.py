@@ -17,6 +17,7 @@ from common import DATA, read_jsonl, write_jsonl
 from download_data import sha256
 from prepare_data import NUM, clean, key, keys_of, read_flores, read_opus, reject_reason
 
+STRICT = 10000
 MONTH = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)", re.I)
 
 
@@ -136,6 +137,13 @@ def main():
                     [{"id": f"mtet-{name}-{i}", "en": detok(r["en"]), "vi": detok(r["vi"])} for i, r in enumerate(kept)])
         report[name] = {"truoc_loc_nll": len(rows), "nguong_nll": cut, "giu_lai": len(kept),
                         "sha256": sha256(DATA / f"{name}.mtet.jsonl")}
+    # Bản lọc chặt cho thử nghiệm: STRICT cặp train có NLL thấp nhất (biến rows lúc này là train).
+    cut = sorted(r["nll"] for r in rows)[min(STRICT, len(rows)) - 1]
+    strict = [r for r in rows if r["nll"] <= cut][:STRICT]
+    write_jsonl(DATA / "train.mtet.strict.jsonl",
+                [{"id": f"mtet-strict-{i}", "en": detok(r["en"]), "vi": detok(r["vi"])} for i, r in enumerate(strict)])
+    report["train_strict"] = {"nguong_nll": cut, "giu_lai": len(strict),
+                              "sha256": sha256(DATA / "train.mtet.strict.jsonl")}
     with open(DATA / "stats.mtet.json", "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(report, ensure_ascii=False, indent=2))

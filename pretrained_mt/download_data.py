@@ -31,6 +31,18 @@ MTET_FILES = {
         f"{MTET}/validation-00000-of-00001.parquet",
         "8286b8a76434af22aa2aa7f00cdbf2c98de62919c4cb5949382bb031bdbe7d62"),
 }
+NTREX = "https://raw.githubusercontent.com/MicrosoftTranslator/NTREX/468c6b69c7f6a75d31d4743d9daba2af566cc18d/NTREX-128"
+HUMAN_FILES = {
+    "human/ntrex.eng.txt": (
+        f"{NTREX}/newstest2019-src.eng.txt",
+        "389e8f5796c66db4f646dfad33e1ec622d74767af5ef112b42a1f2cd814df3cc"),
+    "human/ntrex.vie.txt": (
+        f"{NTREX}/newstest2019-ref.vie.txt",
+        "dd5d16cf246da57f5ccb7490ae13b8df428e7cb53e17fa04552406d657abfe3c"),
+    "human/wmt24pp.jsonl": (
+        "https://huggingface.co/datasets/google/wmt24pp/resolve/fd7405c06494bc66a57b25f55d217a72f96e60dc/en-vi_VN.jsonl",
+        "9fa4c9d7fdea02ee03f3ea744b6f6ea5924d9d89337877cf8bacf148f81e3119"),
+}
 FLORES = [f"{s}/{lang}.{s}" for s in ("dev", "devtest") for lang in ("eng_Latn", "vie_Latn")]
 
 
@@ -42,8 +54,9 @@ def sha256(path):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--mtet", action="store_true", help="tải thêm một phần MTet cho E2 (~320MB)")
+    p.add_argument("--human", action="store_true", help="tải thêm NTREX-128 và WMT24++ cho E2 (~2MB)")
     args = p.parse_args()
-    for name, (url, expected) in (FILES | (MTET_FILES if args.mtet else {})).items():
+    for name, (url, expected) in (FILES | (MTET_FILES if args.mtet else {}) | (HUMAN_FILES if args.human else {})).items():
         path = RAW / name
         if not (path.exists() and sha256(path) == expected):
             path.parent.mkdir(parents=True, exist_ok=True)

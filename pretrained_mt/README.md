@@ -44,7 +44,19 @@ Phiên bản chính xác đã chạy được: `requirements.lock.txt` (để đ
 - Tốc độ trong `.meta.json` không dùng được cho E4: xung GPU dao động mạnh giữa các lần chạy.
 - Chưa chạy: test phụ OPUS.
 
-## Kết quả E2: fine-tune GemmaX2 bằng LoRA trên MTet
+## Kết quả E2: fine-tune GemmaX2 bằng LoRA
+
+Tóm tắt trên FLORES devtest (spBLEU / chrF++ / COMET):
+
+| Hệ | en-vi | vi-en |
+|---|---|---|
+| E1: GemmaX2 gốc | 44,56 / 60,76 / 89,45 | 42,07 / 61,48 / 87,80 |
+| E2a: 20.000 cặp MTet | 43,10 / 59,77 / 88,38 | 42,67 / 61,92 / 87,82 |
+| E2b: 2.685 cặp người dịch | 44,53 / 60,79 / 89,47 | 42,58 / 61,65 / 87,78 |
+
+**E2a kém E1 ở en-vi. E2b ngang E1**: mọi khoảng tin cậy 95% của E2b − E1 đều chứa 0. Chưa cấu hình nào vượt model gốc một cách đáng tin.
+
+### E2a: MTet
 
 Cùng cách dịch và chấm như E1 (bf16, greedy, batch 32). KTC 95% của E2 − E1: bootstrap theo cặp câu.
 
@@ -61,6 +73,45 @@ Cùng cách dịch và chấm như E1 (bf16, greedy, batch 32). KTC 95% của E2
 - Loss trên MTet validation giảm (1,095 → 1,034) nhưng loss trên FLORES dev tăng (0,775 → 0,797). Log: `results/e2_train_log.jsonl`, điểm: `results/e2_flores.csv`.
 - Checkpoint được chấm là bước 250/2.500: loss FLORES dev thấp nhất trong các bước đã train (0,786), nhưng vẫn cao hơn model gốc.
 - Mới chạy một seed và một cấu hình, nên chưa kết luận được cho mọi cách fine-tune.
+
+### E2b: dữ liệu người dịch và tìm cấu hình trên dev
+
+Các biến thể được so trên FLORES **dev** (997 câu mỗi chiều). Tiêu chí chốt trước: COMET trung bình hai chiều cao nhất, tính cả model gốc. Chỉ cấu hình được chọn mới chấm trên test. Số đầy đủ: `results/e2_dev.csv`.
+
+| Cấu hình | en-vi (spBLEU / COMET) | vi-en (spBLEU / COMET) | COMET trung bình |
+|---|---|---|---:|
+| **Người dịch, lr 1e-4, bước 200 (được chọn)** | 46,96 / 90,33 | 43,08 / 88,03 | **89,18** |
+| Model gốc | 47,19 / 90,15 | 42,98 / 88,13 | 89,14 |
+| Người dịch, lr 2e-5, bước cuối | 47,13 / 90,31 | 43,03 / 87,95 | 89,13 |
+| Người dịch, lr 2e-5, bước 200 (*) | 47,31 / 90,24 | 43,14 / 87,97 | 89,11 |
+| E2a bước cuối, cường độ adapter 0,25 | 47,04 / 90,04 | 43,30 / 88,12 | 89,08 |
+| E2a bước 250, cường độ 0,5 | 46,77 / 89,87 | 43,23 / 88,06 | 88,97 |
+| E2a bước cuối, cường độ 0,5 | 46,47 / 89,78 | 43,35 / 88,08 | 88,93 |
+| Người dịch, lr 1e-4, bước cuối | 45,84 / 90,20 | 41,88 / 87,55 | 88,88 |
+| MTet 10.000 cặp, lr 2e-5 | 45,92 / 89,38 | 43,58 / 88,10 | 88,74 |
+| MTet 10.000 cặp lọc chặt, lr 2e-5 | 45,66 / 89,17 | 43,92 / 88,16 | 88,67 |
+
+(*) Thêm sau khi đã xem các số còn lại; không làm đổi lựa chọn.
+
+- Cấu hình được chọn chỉ hơn model gốc 0,04 COMET trên dev, có thể do ngẫu nhiên.
+- KTC 95% của E2b − E1 trên test: en-vi spBLEU [−0,38; +0,36], chrF++ [−0,23; +0,29], COMET [−0,10; +0,14]; vi-en spBLEU [−0,04; +1,11], chrF++ [−0,20; +0,58], COMET [−0,16; +0,14].
+- Với lr 1e-4, train quá một epoch thì học thuộc: loss train giảm, loss dev tăng (0,770 → 0,823).
+- Dữ liệu: NTREX-128 (CC BY-SA 4.0) và WMT24++ en-vi (Apache 2.0). **Hai bộ này vốn là tập đánh giá, nhóm không được dùng để chấm điểm nữa.** WMT24++ có mã canary, nên phải ghi rõ khi công bố adapter hay kết quả.
+- Mỗi cấu hình mới chạy một seed.
+
+Chạy lại (sau khi có E2a, vì các dòng "cường độ adapter" dùng lại adapter đó):
+
+```powershell
+.venv-btl/Scripts/python.exe download_data.py --human
+```
+
+```powershell
+.venv-btl/Scripts/python.exe prepare_human.py
+```
+
+Rồi chạy `bash run_e2_search.sh` (Git Bash, khoảng 2,5 giờ). Log train: `results/e2_logs/`.
+
+### Cấu hình và cách chạy lại E2a
 
 Cấu hình: một adapter cho cả hai chiều, 20.000 cặp MTet × 2 chiều, rank 16, alpha 32, dropout 0,05, learning rate 1e-4, batch 16, 1 epoch, seed 42.
 Lần chạy này bị hết VRAM sau bước 250 nên chạy tiếp với `--micro-batch 8` (cộng dồn gradient, batch hiệu dụng vẫn là 16). Cột `minutes` và `examples_per_s` trong log bị ảnh hưởng bởi đoạn đầu chạy chậm.

@@ -1,0 +1,19 @@
+{
+  "loc": {
+    "ntrex:giu_lai": 1989,
+    "ntrex:trung_lap": 4,
+    "ntrex:trung_test": 4,
+    "wmt24pp:giu_lai": 896,
+    "wmt24pp:nguon_loi": 38,
+    "wmt24pp:qua_dai": 61,
+    "wmt24pp:trung_lap": 3
+  },
+  "val": {
+    "cap": 200,
+    "sha256": "f4299085e951cc10e94841abfa63695a03379290fafca6bd3ac5ad159310421d"
+  },
+  "train": {
+    "cap": 2685,
+    "sha256": "f0dc0c787a7facfeebefe8f2cd56de44c3eac2e3e7aa5b14393b45f425dd0004"
+  }
+}

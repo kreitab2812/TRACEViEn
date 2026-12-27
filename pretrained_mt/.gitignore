@@ -8,6 +8,8 @@ results/*
 !results/e1_flores.csv
 !results/e2_flores.csv
 !results/e2_train_log.jsonl
+!results/e2_dev.csv
+!results/e2_logs/
 runs/
 .ruff_cache/
 __pycache__/

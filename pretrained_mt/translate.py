@@ -28,6 +28,7 @@ def parse_args():
     p.add_argument("--model", required=True, help=f"{list(MODELS)} hoặc đường dẫn/HF id")
     p.add_argument("--family", choices=["gemmax", "hunyuan"], help="mặc định đoán theo tên model")
     p.add_argument("--adapter", help="thư mục LoRA adapter (E2)")
+    p.add_argument("--adapter-scale", type=float, default=1.0, help="nhân cường độ adapter, 0 = model gốc")
     p.add_argument("--direction", required=True, choices=DIRECTIONS)
     p.add_argument("--test", required=True, type=Path)
     p.add_argument("--output", type=Path)
@@ -58,7 +59,12 @@ def load(args, family):
     model = AutoModelForCausalLM.from_pretrained(path, **kwargs)
     if args.adapter:
         from peft import PeftModel
+        from peft.tuners.lora import LoraLayer
         model = PeftModel.from_pretrained(model, args.adapter)
+        if args.adapter_scale != 1.0:
+            for m in model.modules():
+                if isinstance(m, LoraLayer):
+                    m.scale_layer(args.adapter_scale)
     return tok, model.eval()
 
 

@@ -147,7 +147,7 @@ def main():
         "val_filter": dict(val_stats.most_common()),
         # Để các thành viên đối chiếu: cùng mã nghĩa là cùng dữ liệu.
         "sha256": {p.name: sha256(p) for p in sorted(DATA.glob("*.jsonl"))
-                   if ".mtet." not in p.name},
+                   if not any(x in p.name for x in (".mtet.", ".human."))},
     }
     (DATA / "stats.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
