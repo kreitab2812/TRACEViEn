@@ -1,4 +1,5 @@
-"""Tải OPUS-100 en-vi và FLORES-200 vào data/raw/, kiểm tra SHA-256."""
+"""Tải OPUS-100 en-vi và FLORES-200 vào data/raw/, kiểm tra SHA-256. Thêm --mtet để tải dữ liệu E2."""
+import argparse
 import hashlib
 import tarfile
 import urllib.request
@@ -21,6 +22,15 @@ FILES = {
         "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz",
         "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6"),
 }
+MTET = "https://huggingface.co/datasets/phongmt184172/mtet/resolve/f1ada3b8da8a6c8ea13d60c0df198a0037074357/data"
+MTET_FILES = {
+    "mtet/train-00000.parquet": (
+        f"{MTET}/train-00000-of-00014.parquet",
+        "d3df042cc847def87654a9d1f40769d51acbef2060e9630c4f8993589099d3b7"),
+    "mtet/validation.parquet": (
+        f"{MTET}/validation-00000-of-00001.parquet",
+        "8286b8a76434af22aa2aa7f00cdbf2c98de62919c4cb5949382bb031bdbe7d62"),
+}
 FLORES = [f"{s}/{lang}.{s}" for s in ("dev", "devtest") for lang in ("eng_Latn", "vie_Latn")]
 
 
@@ -30,7 +40,10 @@ def sha256(path):
 
 
 def main():
-    for name, (url, expected) in FILES.items():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--mtet", action="store_true", help="tải thêm một phần MTet cho E2 (~320MB)")
+    args = p.parse_args()
+    for name, (url, expected) in (FILES | (MTET_FILES if args.mtet else {})).items():
         path = RAW / name
         if not (path.exists() and sha256(path) == expected):
             path.parent.mkdir(parents=True, exist_ok=True)

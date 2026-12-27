@@ -42,7 +42,46 @@ Phiên bản chính xác đã chạy được: `requirements.lock.txt` (để đ
 - Hunyuan chạy 4-bit do giới hạn VRAM và không dùng sampling như model card khuyến nghị, nên so sánh chưa hoàn toàn ngang bằng.
 - Bản dịch của Hunyuan dài hơn đáp án khoảng 13% và diễn đạt tự do hơn, nên spBLEU thấp dù COMET gần bằng GemmaX2.
 - Tốc độ trong `.meta.json` không dùng được cho E4: xung GPU dao động mạnh giữa các lần chạy.
-- Chưa chạy: test phụ OPUS, `--adapter`.
+- Chưa chạy: test phụ OPUS.
+
+## Kết quả E2: fine-tune GemmaX2 bằng LoRA trên MTet
+
+Cùng cách dịch và chấm như E1 (bf16, greedy, batch 32). KTC 95% của E2 − E1: bootstrap theo cặp câu.
+
+| Chiều | Chỉ số | E1 | E2 | KTC 95% của E2 − E1 |
+|---|---|---:|---:|---|
+| en-vi | spBLEU | **44,56** | 43,10 | [−1,92; −1,01] |
+| en-vi | chrF++ | **60,76** | 59,77 | [−1,34; −0,66] |
+| en-vi | COMET | **89,45** | 88,38 | [−1,30; −0,85] |
+| vi-en | spBLEU | 42,07 | **42,67** | [+0,04; +1,18] |
+| vi-en | chrF++ | 61,48 | **61,92** | [+0,08; +0,82] |
+| vi-en | COMET | 87,80 | 87,82 | [−0,11; +0,16] |
+
+- **Fine-tune không cải thiện model**: en-vi kém đi ở cả ba chỉ số; vi-en nhỉnh hơn chút về spBLEU/chrF++, COMET coi như hòa.
+- Loss trên MTet validation giảm (1,095 → 1,034) nhưng loss trên FLORES dev tăng (0,775 → 0,797). Log: `results/e2_train_log.jsonl`, điểm: `results/e2_flores.csv`.
+- Checkpoint được chấm là bước 250/2.500: loss FLORES dev thấp nhất trong các bước đã train (0,786), nhưng vẫn cao hơn model gốc.
+- Mới chạy một seed và một cấu hình, nên chưa kết luận được cho mọi cách fine-tune.
+
+Cấu hình: một adapter cho cả hai chiều, 20.000 cặp MTet × 2 chiều, rank 16, alpha 32, dropout 0,05, learning rate 1e-4, batch 16, 1 epoch, seed 42.
+Lần chạy này bị hết VRAM sau bước 250 nên chạy tiếp với `--micro-batch 8` (cộng dồn gradient, batch hiệu dụng vẫn là 16). Cột `minutes` và `examples_per_s` trong log bị ảnh hưởng bởi đoạn đầu chạy chậm.
+
+Chạy lại (cần khoảng 7GB VRAM trống; chạy hai lệnh dữ liệu ở mục dưới trước):
+
+```powershell
+.venv-btl/Scripts/python.exe download_data.py --mtet
+```
+
+```powershell
+.venv-btl/Scripts/python.exe prepare_mtet.py
+```
+
+```powershell
+.venv-btl/Scripts/python.exe finetune.py --out runs/e2-mtet
+```
+
+Bị ngắt thì thêm `--resume`: chạy tiếp từ lần đánh giá gần nhất (mỗi 250 bước). Sau đó dịch bằng `translate.py --adapter runs/e2-mtet/best`. `run_e2.sh` (Git Bash) chạy cả chuỗi train, dịch, chấm.
+
+`prepare_mtet.py` lọc theo luật rồi bỏ 20% cặp có NLL cao nhất theo GemmaX2 gốc. Điểm NLL có thể lệch nhẹ giữa các GPU, nên tập lọc có thể khác vài câu; đối chiếu SHA-256 trong `data/stats.mtet.json`. MTet không ghi giấy phép nên repo không chứa câu dữ liệu.
 
 ## Dữ liệu
 
@@ -68,6 +107,7 @@ Sau đó chạy `git diff data/stats.json`: không có khác biệt nghĩa là d
 | `sft.train.jsonl`, `sft.val.jsonl` | 40.000 / 1.642 mẫu | Như trên, đủ hai chiều, theo prompt GemmaX2 |
 
 Mỗi dòng có `id`, `en`, `vi`. Riêng file `sft.*` có `prompt`, `completion`, `direction`.
+`sft.*` tạo trước bản này có dấu cách thừa ở đầu `completion` (GemmaX2 gốc không sinh dấu cách đó): hãy chạy lại `prepare_data.py`. E1 không bị ảnh hưởng.
 
 - Chia tập theo cặp câu trước, đảo chiều sau. Không cặp train/val nào có câu Anh hoặc câu Việt trùng với test (so sau khi bỏ hoa/thường và dấu câu).
 - OPUS-100 en-vi phần lớn là phụ đề phim. Bộ lọc theo luật (độ dài, ngôn ngữ, chữ số, số câu) **không bắt được hết cặp lệch nghĩa**; test OPUS cũng nhiễu, nên kết luận chính dựa trên FLORES.

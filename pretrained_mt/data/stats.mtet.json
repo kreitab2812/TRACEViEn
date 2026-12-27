@@ -1,0 +1,55 @@
+{
+  "args": {
+    "train_pairs": 20000,
+    "val_pairs": 1000,
+    "drop": 0.2,
+    "min_words": 5,
+    "max_words": 100,
+    "seed": 42
+  },
+  "train_filter": {
+    "giu_lai": 25001,
+    "lech_so_cau": 3955,
+    "qua_ngan": 2295,
+    "lech_so": 1569,
+    "qua_dai": 1200,
+    "lech_do_dai": 1162,
+    "ngoac_le": 444,
+    "lech_hoa_dau": 435,
+    "ky_tu_rac": 272,
+    "lech_dau_cuoi": 184,
+    "sai_ngon_ngu": 184,
+    "gop_thoai": 86,
+    "trung_lap": 61,
+    "trung_test": 11,
+    "khong_ro_chieu": 3,
+    "rong": 2
+  },
+  "val_filter": {
+    "trung_lap": 1029,
+    "giu_lai": 1027,
+    "lech_so_cau": 568,
+    "lech_so": 200,
+    "lech_hoa_dau": 122,
+    "qua_ngan": 80,
+    "ngoac_le": 28,
+    "lech_do_dai": 24,
+    "gop_thoai": 8,
+    "qua_dai": 6,
+    "lech_dau_cuoi": 6,
+    "sai_ngon_ngu": 4,
+    "ky_tu_rac": 4
+  },
+  "val": {
+    "truoc_loc_nll": 1027,
+    "nguong_nll": 1.76,
+    "giu_lai": 821,
+    "sha256": "f4fc1c64872f60d3cf7285758acfef2d803b6b11b863b71bd81adf9c6385a388"
+  },
+  "train": {
+    "truoc_loc_nll": 25001,
+    "nguong_nll": 1.448,
+    "giu_lai": 20000,
+    "sha256": "957c41cb226080cdb7006836a898da2b1c9930a0c9811015bb63f496bf43a784"
+  }
+}

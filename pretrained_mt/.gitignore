@@ -6,4 +6,8 @@ data/*.jsonl
 outputs/
 results/*
 !results/e1_flores.csv
+!results/e2_flores.csv
+!results/e2_train_log.jsonl
+runs/
+.ruff_cache/
 __pycache__/

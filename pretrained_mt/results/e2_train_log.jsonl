@@ -1,0 +1,11 @@
+{"step": 0, "val": 1.0948, "dev": 0.7746, "train": null, "minutes": 0.36, "examples_per_s": 0.0, "peak_vram_gb": 6.1}
+{"step": 250, "val": 1.0616, "dev": 0.7861, "train": 0.8383, "minutes": 40.2, "examples_per_s": 1.66, "peak_vram_gb": 7.36}
+{"step": 500, "val": 1.0556, "dev": 0.7864, "train": 0.8056, "minutes": 45.38, "examples_per_s": 2.94, "peak_vram_gb": 6.82}
+{"step": 750, "val": 1.0415, "dev": 0.789, "train": 0.8053, "minutes": 50.16, "examples_per_s": 3.99, "peak_vram_gb": 6.82}
+{"step": 1000, "val": 1.0334, "dev": 0.7928, "train": 0.8124, "minutes": 55.22, "examples_per_s": 4.83, "peak_vram_gb": 6.82}
+{"step": 1250, "val": 1.0454, "dev": 0.7956, "train": 0.7863, "minutes": 60.24, "examples_per_s": 5.53, "peak_vram_gb": 6.82}
+{"step": 1500, "val": 1.0363, "dev": 0.7966, "train": 0.7903, "minutes": 64.97, "examples_per_s": 6.15, "peak_vram_gb": 6.82}
+{"step": 1750, "val": 1.0382, "dev": 0.7969, "train": 0.7889, "minutes": 69.79, "examples_per_s": 6.68, "peak_vram_gb": 6.82}
+{"step": 2000, "val": 1.0338, "dev": 0.7969, "train": 0.7842, "minutes": 74.5, "examples_per_s": 7.16, "peak_vram_gb": 6.82}
+{"step": 2250, "val": 1.0336, "dev": 0.7968, "train": 0.7822, "minutes": 79.35, "examples_per_s": 7.56, "peak_vram_gb": 6.82}
+{"step": 2500, "val": 1.0335, "dev": 0.7965, "train": 0.779, "minutes": 84.14, "examples_per_s": 7.92, "peak_vram_gb": 6.82}

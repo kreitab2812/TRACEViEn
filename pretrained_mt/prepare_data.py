@@ -146,7 +146,8 @@ def main():
         "train_filter": dict(train_stats.most_common()),
         "val_filter": dict(val_stats.most_common()),
         # Để các thành viên đối chiếu: cùng mã nghĩa là cùng dữ liệu.
-        "sha256": {p.name: sha256(p) for p in sorted(DATA.glob("*.jsonl"))},
+        "sha256": {p.name: sha256(p) for p in sorted(DATA.glob("*.jsonl"))
+                   if ".mtet." not in p.name},
     }
     (DATA / "stats.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"

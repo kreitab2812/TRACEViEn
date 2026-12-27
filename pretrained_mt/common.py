@@ -46,6 +46,9 @@ def hunyuan_prompt(text, direction):
 
 
 def build_example(row, direction):
-    """Mẫu SFT cho GemmaX2: loss chỉ nên tính trên `completion` (+ EOS)."""
+    """Mẫu SFT cho GemmaX2: loss chỉ nên tính trên `completion` (+ EOS).
+
+    Không thêm dấu cách đầu bản dịch: GemmaX2 gốc sinh thẳng "Hôm", không phải " Hôm".
+    """
     s, t = direction.split("-")
-    return {"prompt": gemmax_prompt(row[s], direction), "completion": " " + row[t]}
+    return {"prompt": gemmax_prompt(row[s], direction), "completion": row[t]}
