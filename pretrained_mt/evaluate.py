@@ -1,4 +1,4 @@
-"""Chấm BLEU, chrF++ và COMET cho một hoặc nhiều file đầu ra của translate.py.
+"""Chấm spBLEU, chrF++ và COMET cho một hoặc nhiều file đầu ra của translate.py.
 
 Ví dụ:
   python evaluate.py outputs/*.jsonl
@@ -19,10 +19,12 @@ def surface_scores(rows):
     from sacrebleu.metrics import BLEU, CHRF
 
     hyps, refs = [r["hyp"] for r in rows], [[r["ref"] for r in rows]]
-    bleu, chrf = BLEU(tokenize="13a"), CHRF(word_order=2)  # word_order=2 là chrF++
-    result = {"BLEU": bleu.corpus_score(hyps, refs).score,
+    # Cùng cấu hình với mt/metrics.py để điểm của cả nhóm so được với nhau.
+    bleu = BLEU(tokenize="flores200")  # spBLEU
+    chrf = CHRF(word_order=2)  # chrF++
+    result = {"spBLEU": bleu.corpus_score(hyps, refs).score,
               "chrF++": chrf.corpus_score(hyps, refs).score}
-    return result, {"BLEU": str(bleu.get_signature()), "chrF++": str(chrf.get_signature())}
+    return result, {"spBLEU": str(bleu.get_signature()), "chrF++": str(chrf.get_signature())}
 
 
 def main():
@@ -64,7 +66,7 @@ def main():
             scores["COMET"] = out.system_score * 100
         row = {
             "file": path.name, "direction": directions.pop(), "n": len(rows),
-            **{k: f"{scores[k]:.2f}" if k in scores else "" for k in ("BLEU", "chrF++", "COMET")},
+            **{k: f"{scores[k]:.2f}" if k in scores else "" for k in ("spBLEU", "chrF++", "COMET")},
             "empty": sum(not r["hyp"] for r in rows),
             "truncated": sum(r.get("truncated", False) for r in rows),
         }
@@ -73,7 +75,8 @@ def main():
 
     args.csv.parent.mkdir(parents=True, exist_ok=True)
     with open(args.csv, "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["file", "direction", "n", "BLEU", "chrF++", "COMET", "empty", "truncated"])
+        w = csv.DictWriter(f, extrasaction="ignore",
+                           fieldnames=["file", "direction", "n", "spBLEU", "chrF++", "COMET", "empty", "truncated"])
         w.writeheader()
         w.writerows(table.values())
     print("Cấu hình metric:", signature, "| COMET: wmt22-comet-da (x100)" if comet else "")

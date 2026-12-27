@@ -74,7 +74,7 @@ Kết quả vào `outputs/*.jsonl`, kèm `.meta.json` ghi cấu hình, tốc đ�
 .venv-btl/Scripts/python.exe evaluate.py outputs/*.jsonl
 ```
 
-BLEU (sacreBLEU, `13a`), chrF++ (`word_order=2`), COMET (`wmt22-comet-da`, nhân 100). Bảng tổng hợp: `results/metrics.csv`.
+spBLEU (sacreBLEU, tokenizer `flores200`, cùng cấu hình với `mt/`), chrF++ (`word_order=2`), COMET (`wmt22-comet-da`, nhân 100). Bảng tổng hợp: `results/metrics.csv`.
 Không so điểm giữa hai chiều với nhau vì khác ngôn ngữ đích.
 
 **TV3:** muốn dùng chung `evaluate.py`, ghi đầu ra dạng JSONL với các trường `id`, `direction`, `src`, `ref`, `hyp`.
