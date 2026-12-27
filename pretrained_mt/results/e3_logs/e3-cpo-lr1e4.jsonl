@@ -1,0 +1,5 @@
+{"step": 0, "val": 0.6597, "pref_loss": 0.8174, "pref_acc": 0.655, "dev": 0.7743, "train": null, "minutes": 0.3, "examples_per_s": 0.0, "peak_vram_gb": 6.1}
+{"step": 100, "val": 0.6988, "pref_loss": 0.6888, "pref_acc": 0.715, "dev": 0.84, "train": 1.2496, "minutes": 4.89, "examples_per_s": 5.41, "peak_vram_gb": 6.6}
+{"step": 200, "val": 0.6882, "pref_loss": 0.7002, "pref_acc": 0.7, "dev": 0.8542, "train": 1.2265, "minutes": 9.9, "examples_per_s": 5.37, "peak_vram_gb": 6.61}
+{"step": 300, "val": 0.7, "pref_loss": 0.6693, "pref_acc": 0.715, "dev": 0.863, "train": 1.1935, "minutes": 15.06, "examples_per_s": 5.3, "peak_vram_gb": 6.61}
+{"step": 304, "val": 0.6998, "pref_loss": 0.6683, "pref_acc": 0.715, "dev": 0.8631, "train": 1.1435, "minutes": 15.43, "examples_per_s": 5.24, "peak_vram_gb": 6.61}

@@ -1,6 +1,6 @@
 # Dịch máy Anh–Việt với model có sẵn (GemmaX2, Hunyuan-MT)
 
-Phần dùng chung và E1/E2 trong roadmap. Chạy mọi lệnh từ thư mục này.
+Phần dùng chung và E1/E2/E3 trong roadmap. Chạy mọi lệnh từ thư mục này.
 
 Hai chiều: `en-vi` và `vi-en`. Cả nhóm dùng chung test set và cách chấm trong thư mục này.
 
@@ -54,7 +54,7 @@ Tóm tắt trên FLORES devtest (spBLEU / chrF++ / COMET):
 | E2a: 20.000 cặp MTet | 43,10 / 59,77 / 88,38 | 42,67 / 61,92 / 87,82 |
 | E2b: 2.685 cặp người dịch | 44,53 / 60,79 / 89,47 | 42,58 / 61,65 / 87,78 |
 
-**E2a kém E1 ở en-vi. E2b ngang E1**: mọi khoảng tin cậy 95% của E2b − E1 đều chứa 0. Chưa cấu hình nào vượt model gốc một cách đáng tin.
+**E2a kém E1 ở en-vi. E2b ngang E1**: trong sáu khoảng tin cậy 95% của E2b − E1, năm khoảng chứa 0; riêng vi-en spBLEU ở sát ranh giới ([+0,01; +1,06] với 2.000 mẫu bootstrap, [−0,04; +1,11] với 1.000 mẫu). Chưa cấu hình E2 nào vượt model gốc một cách đáng tin; xem E3.
 
 ### E2a: MTet
 
@@ -133,6 +133,78 @@ Chạy lại (cần khoảng 7GB VRAM trống; chạy hai lệnh dữ liệu ở
 Bị ngắt thì thêm `--resume`: chạy tiếp từ lần đánh giá gần nhất (mỗi 250 bước). Sau đó dịch bằng `translate.py --adapter runs/e2-mtet/best`. `run_e2.sh` (Git Bash) chạy cả chuỗi train, dịch, chấm.
 
 `prepare_mtet.py` lọc theo luật rồi bỏ 20% cặp có NLL cao nhất theo GemmaX2 gốc. Điểm NLL có thể lệch nhẹ giữa các GPU, nên tập lọc có thể khác vài câu; đối chiếu SHA-256 trong `data/stats.mtet.json`. MTet không ghi giấy phép nên repo không chứa câu dữ liệu.
+
+## Kết quả E3: SFT và CPO trên dữ liệu ưu tiên
+
+FLORES devtest, 1.012 câu mỗi chiều. MetricX-24 là điểm lỗi, **thấp là tốt**.
+
+| Chiều | Hệ | spBLEU | chrF++ | COMET | MetricX ↓ | Độ dài so với đáp án |
+|---|---|---:|---:|---:|---:|---:|
+| en-vi | GemmaX2 gốc (E1) | 44,56 | 60,76 | 89,45 | 1,79 | 0,98 |
+| en-vi | SFT trên chosen | **44,85** | **61,05** | 89,66 | 1,76 | 1,00 |
+| en-vi | CPO | 42,64 | 59,83 | **89,98** | **1,57** | 1,03 |
+| vi-en | GemmaX2 gốc (E1) | 42,07 | 61,48 | 87,80 | 2,24 | 0,99 |
+| vi-en | SFT trên chosen | **42,44** | 61,82 | 88,02 | 2,08 | 1,00 |
+| vi-en | CPO | 41,45 | **62,05** | **88,08** | **1,93** | 1,05 |
+
+Hiệu điểm và KTC 95% (bootstrap theo cặp câu, 2.000 mẫu). In đậm: khoảng không chứa 0.
+
+| Chiều | So sánh | spBLEU | chrF++ | COMET |
+|---|---|---|---|---|
+| en-vi | SFT − gốc | +0,29 [−0,06; +0,65] | **+0,29 [+0,04; +0,55]** | **+0,21 [+0,11; +0,30]** |
+| en-vi | CPO − gốc | **−1,92 [−2,53; −1,34]** | **−0,93 [−1,32; −0,54]** | **+0,53 [+0,38; +0,67]** |
+| en-vi | CPO − SFT | **−2,21 [−2,78; −1,65]** | **−1,21 [−1,57; −0,87]** | **+0,32 [+0,19; +0,45]** |
+| vi-en | SFT − gốc | +0,37 [−0,03; +0,75] | **+0,34 [+0,07; +0,62]** | **+0,22 [+0,10; +0,36]** |
+| vi-en | CPO − gốc | −0,62 [−1,26; +0,03] | **+0,57 [+0,20; +0,97]** | **+0,28 [+0,13; +0,45]** |
+| vi-en | CPO − SFT | **−0,99 [−1,57; −0,42]** | +0,22 [−0,11; +0,55] | +0,06 [−0,05; +0,18] |
+
+Tỉ lệ thắng theo COMET từng câu (thắng / thua / hòa), "win-rate" trong roadmap nhưng do metric chấm, không phải người chấm:
+
+| So sánh | en-vi | vi-en |
+|---|---|---|
+| CPO với gốc | 523 / 384 / 105 | 452 / 383 / 177 |
+| SFT với gốc | 366 / 257 / 389 | 320 / 258 / 434 |
+| CPO với SFT | 469 / 386 / 157 | 388 / 358 / 266 |
+
+- **SFT trên chosen là cải thiện an toàn nhất**: COMET và chrF++ tăng đáng tin ở cả hai chiều, spBLEU không giảm. Mức tăng nhỏ (khoảng 0,2 COMET).
+- **CPO có COMET cao nhất nhưng đánh đổi spBLEU.** So với SFT cùng dữ liệu, phần ưu tiên chỉ thêm COMET đáng tin ở en-vi; ở vi-en thì hòa.
+- Đọc mẫu: CPO dịch đầy đủ, tự nhiên hơn nhưng dài hơn và đôi khi thêm ý không có trong câu gốc. Nên có người chấm mù một mẫu trước khi kết luận CPO tốt hơn.
+- MetricX đã được dùng để chọn cặp train, nên điểm MetricX của E3 **không phải bằng chứng độc lập**. COMET là metric khác, nhưng hai metric học từ dữ liệu người chấm gần giống nhau nên vẫn có thể cùng thiên lệch.
+- Mỗi cấu hình chạy một seed; KTC chỉ phản ánh dao động theo câu, không phản ánh dao động giữa các lần train.
+
+### Cách làm
+
+1. **Ứng viên**: với 2.885 cặp người dịch của E2b (train + val), mỗi chiều lấy bản dịch người, 1 bản greedy và 3 bản sinh ngẫu nhiên (temperature 1,0, top-p 0,9) của GemmaX2 gốc.
+2. **Chọn cặp**: MetricX-24 không dùng tham chiếu; tốt nhất là chosen, kém nhất là rejected, bỏ cặp chênh dưới 0,5 điểm. Còn 4.855 cặp train, 362 cặp val. Bản dịch người là rejected ở 1.413 cặp, chosen ở 956 cặp. Thống kê: `data/stats.cpo.json`.
+3. **Loss CPO** (Xu và cộng sự, 2024): NLL(chosen) − log σ(β·(logP chosen − logP rejected)), β = 0,1. Nhánh SFT dùng đúng dữ liệu đó, bỏ phần ưu tiên (`--pref-weight 0`).
+4. LoRA như E2, train từ model gốc, batch 16 cặp, 1 epoch (304 bước, khoảng 16 phút).
+
+**Không dùng bản dịch của Hunyuan-MT làm dữ liệu train**: licence của Hunyuan (mục 5b) cấm dùng đầu ra để cải thiện model khác.
+
+Mốc được chọn theo COMET trung bình hai chiều trên FLORES **dev**, mỗi phương pháp một mốc. Số đầy đủ: `results/e3_dev.csv`.
+
+| Cấu hình | Bước 100 | Bước 200 | Bước 300 | Bước 304 |
+|---|---:|---:|---:|---:|
+| CPO, lr 1e-4 | 89,39 | **89,49** | 89,46 | 89,47 |
+| CPO, lr 2e-5 | 89,42 | 89,40 | 89,43 | 89,43 |
+| SFT trên chosen, lr 1e-4 | 89,25 | **89,35** | 89,31 | 89,30 |
+| Model gốc | 89,14 | | | |
+
+Loss trên FLORES dev tăng ở mọi lượt E3 dù COMET tăng, nên không dùng loss đó để chọn mốc E3.
+
+### Chạy lại E3
+
+Cần dữ liệu E2b (`download_data.py --human`, `prepare_human.py`) và MetricX-24 (~4,9GB, Apache 2.0):
+
+```powershell
+.venv-btl/Scripts/hf.exe download google/metricx-24-hybrid-large-v2p6 --revision 51e875ba5c525c81627cfd135ee10f43c87dce00 --local-dir models/metricx-24-large
+```
+
+```powershell
+.venv-btl/Scripts/hf.exe download google/mt5-large spiece.model --revision 50b7223e98fcd124b0cabb1ec81bc6324c7df107 --local-dir models/mt5-large-tokenizer
+```
+
+Rồi trong Git Bash: `bash run_e3_candidates.sh` (45 phút), `.venv-btl/Scripts/python.exe prepare_cpo.py` (7 phút), `bash run_e3.sh` (khoảng 2,5 giờ). Các bản sinh ngẫu nhiên có thể khác giữa các GPU, nên tập cặp có thể không giống hệt. So hai hệ bất kỳ: `compare.py`.
 
 ## Dữ liệu
 

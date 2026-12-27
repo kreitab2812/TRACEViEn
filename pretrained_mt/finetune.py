@@ -1,9 +1,10 @@
-"""E2: fine-tune GemmaX2 bằng LoRA trên dữ liệu MTet, một adapter cho cả hai chiều.
+"""E2/E3: fine-tune GemmaX2 bằng LoRA (SFT hoặc CPO), một adapter cho cả hai chiều.
 
 Ví dụ:
   python finetune.py --out runs/e2-mtet
   python finetune.py --out runs/e2-mtet --resume     # chạy tiếp nếu bị ngắt
   python finetune.py --out runs/smoke --train-pairs 500 --eval-every 20
+  python finetune.py --cpo --out runs/e3-cpo           # E3, cần prepare_cpo.py trước
 """
 import argparse
 import json
@@ -28,6 +29,22 @@ def encode(tok, rows, directions=DIRECTIONS, max_len=320):
             if len(p) + len(c) <= max_len:
                 out.append((p + c, len(p)))
     return out
+
+
+def encode_pairs(tok, rows, max_len=320):
+    """Cặp CPO xếp phẳng: mẫu 2i là chosen, 2i+1 là rejected."""
+    out = []
+    for r in rows:
+        s, t = r["direction"].split("-")
+        pair = [encode(tok, [{s: r["src"], t: r[k]}], [r["direction"]], max_len) for k in ("chosen", "rejected")]
+        if all(pair):
+            out += pair[0] + pair[1]
+    return out
+
+
+def pair_batches(examples, size, rng=None):
+    longer = [max(examples[i], examples[i + 1], key=lambda e: len(e[0])) for i in range(0, len(examples), 2)]
+    return batches(longer, size, rng)
 
 
 def batches(examples, size, rng=None, pool=50):
@@ -98,6 +115,48 @@ def backward_batch(model, examples, idx, pad_id, micro):
     return total
 
 
+def cpo_terms(model, examples, pairs, pad_id):
+    """Trả về (tổng NLL các token chosen, logP chosen - logP rejected của từng cặp)."""
+    import torch
+
+    loss, owner = token_losses(model, examples, [j for i in pairs for j in (2 * i, 2 * i + 1)], pad_id)
+    nll = torch.zeros(2 * len(pairs), device="cuda").index_add_(0, owner, loss).view(-1, 2)
+    return nll[:, 0].sum(), nll[:, 1] - nll[:, 0]
+
+
+def backward_cpo(model, examples, pairs, pad_id, micro, beta, weight):
+    """CPO (Xu và cộng sự, 2024): NLL(chosen) + weight * -log sigmoid(beta * (logP chosen - logP rejected))."""
+    import torch.nn.functional as F
+
+    n = sum(len(examples[2 * i][0]) - examples[2 * i][1] for i in pairs)
+    width = max(len(examples[2 * i + k][0]) for i in pairs for k in (0, 1))
+    micro = max(1, min(micro // 2, 300 // width))  # mỗi cặp là hai câu
+    total = 0.0
+    for s in range(0, len(pairs), micro):
+        nll, margin = cpo_terms(model, examples, pairs[s : s + micro], pad_id)
+        loss = nll / n - weight * F.logsigmoid(beta * margin).sum() / len(pairs)
+        loss.backward()
+        total += loss.item()
+    return total
+
+
+def pair_metrics(model, examples, pad_id, beta):
+    """NLL của chosen, preference loss và tỉ lệ cặp model cho chosen xác suất cao hơn."""
+    import torch
+    import torch.nn.functional as F
+
+    nll, margins = 0.0, []
+    with torch.inference_mode():
+        for idx in pair_batches(examples, 8):
+            a, b = cpo_terms(model, examples, idx, pad_id)
+            nll += a.item()
+            margins.append(b)
+    m = torch.cat(margins)
+    n = sum(len(s) - p for s, p in examples[::2])
+    return {"val": round(nll / n, 4), "pref_loss": round(-F.logsigmoid(beta * m).mean().item(), 4),
+            "pref_acc": round((m > 0).float().mean().item(), 4)}
+
+
 def sentence_nll(model, examples, pad_id, batch_size=32):
     """NLL trung bình mỗi token của từng câu."""
     import torch
@@ -136,8 +195,8 @@ def load_base():
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--train", type=Path, default=DATA / "train.mtet.jsonl")
-    p.add_argument("--val", type=Path, default=DATA / "val.mtet.jsonl")
+    p.add_argument("--train", type=Path, help="mặc định data/train.mtet.jsonl, hoặc train.cpo.jsonl với --cpo")
+    p.add_argument("--val", type=Path)
     p.add_argument("--dev", type=Path, default=DATA / "dev.flores.jsonl", help="dùng để chọn checkpoint")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--train-pairs", type=int)
@@ -152,8 +211,15 @@ def main():
     p.add_argument("--warmup", type=float, default=0.05)
     p.add_argument("--eval-every", type=int, default=250)
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--cpo", action="store_true", help="E3: train bằng CPO trên cặp chosen/rejected")
+    p.add_argument("--beta", type=float, default=0.1, help="CPO: độ dốc của preference loss")
+    p.add_argument("--pref-weight", type=float, default=1.0, help="CPO: 0 = chỉ SFT trên chosen")
+    p.add_argument("--save-steps", action="store_true", help="giữ adapter ở mọi lần đánh giá")
     p.add_argument("--resume", action="store_true", help="chạy tiếp từ lần đánh giá gần nhất")
     args = p.parse_args()
+    for split in ("train", "val"):
+        if getattr(args, split) is None:
+            setattr(args, split, DATA / f"{split}.{'cpo' if args.cpo else 'mtet'}.jsonl")
     state_path = args.out / "state.pt"
     if (args.out / "log.jsonl").exists() and not args.resume:
         p.error(f"{args.out} đã có kết quả: thêm --resume hoặc chọn thư mục khác")
@@ -169,11 +235,12 @@ def main():
         r=args.rank, lora_alpha=args.alpha, lora_dropout=args.dropout, task_type="CAUSAL_LM",
         target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]))
 
-    train = encode(tok, read_jsonl(args.train)[: args.train_pairs])
-    evals = {"val": encode(tok, read_jsonl(args.val)[: args.eval_pairs]),
-             "dev": encode(tok, read_jsonl(args.dev)[: args.eval_pairs])}
+    prepare, make_batches = (encode_pairs, pair_batches) if args.cpo else (encode, batches)
+    train = prepare(tok, read_jsonl(args.train)[: args.train_pairs])
+    val = prepare(tok, read_jsonl(args.val)[: args.eval_pairs])
+    dev = encode(tok, read_jsonl(args.dev)[: args.eval_pairs])
     rng = random.Random(args.seed)
-    plan = [b for _ in range(args.epochs) for b in batches(train, args.batch_size, rng)]
+    plan = [b for _ in range(args.epochs) for b in make_batches(train, args.batch_size, rng)]
     warm = max(1, int(len(plan) * args.warmup))
     params = [x for x in model.parameters() if x.requires_grad]
     opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=0.0)
@@ -213,7 +280,10 @@ def main():
     def evaluate(step):
         nonlocal best, best_step
         model.eval()
-        row = {"step": step, **{k: round(corpus_loss(model, v, tok.pad_token_id), 4) for k, v in evals.items()},
+        row = {"step": step,
+               **(pair_metrics(model, val, tok.pad_token_id, args.beta) if args.cpo
+                  else {"val": round(corpus_loss(model, val, tok.pad_token_id), 4)}),
+               "dev": round(corpus_loss(model, dev, tok.pad_token_id), 4),
                "train": round(sum(recent) / len(recent), 4) if recent else None,
                "minutes": round((time.perf_counter() - start) / 60, 2),
                "examples_per_s": round(seen / (time.perf_counter() - start), 2),
@@ -227,6 +297,8 @@ def main():
             best, best_step = row["dev"], step
             model.save_pretrained(args.out / "best")
         if step:
+            if args.save_steps:
+                model.save_pretrained(args.out / f"step-{step}")
             save_state(step)
         torch.cuda.empty_cache()
 
@@ -234,7 +306,10 @@ def main():
         evaluate(0)
     model.train()  # from_pretrained trả về chế độ eval: khi đó gradient checkpointing bị tắt, tràn VRAM
     for step, idx in enumerate(plan[done:], done + 1):
-        loss = backward_batch(model, train, idx, tok.pad_token_id, args.micro_batch)
+        if args.cpo:
+            loss = backward_cpo(model, train, idx, tok.pad_token_id, args.micro_batch, args.beta, args.pref_weight)
+        else:
+            loss = backward_batch(model, train, idx, tok.pad_token_id, args.micro_batch)
         if not math.isfinite(loss):
             raise SystemExit(f"loss không hữu hạn ở bước {step}")
         torch.nn.utils.clip_grad_norm_(params, 1.0)

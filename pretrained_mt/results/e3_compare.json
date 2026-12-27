@@ -1,0 +1,542 @@
+{
+  "en-vi": {
+    "diem": {
+      "gemmax2-2b": {
+        "spBLEU": 44.561,
+        "chrF++": 60.761,
+        "COMET": 89.448,
+        "MetricX": 1.786
+      },
+      "gemmax2-2b-e2-human": {
+        "spBLEU": 44.534,
+        "chrF++": 60.786,
+        "COMET": 89.469,
+        "MetricX": 1.8
+      },
+      "gemmax2-2b-e3-sft-chosen": {
+        "spBLEU": 44.846,
+        "chrF++": 61.046,
+        "COMET": 89.655,
+        "MetricX": 1.756
+      },
+      "gemmax2-2b-e3-cpo": {
+        "spBLEU": 42.64,
+        "chrF++": 59.832,
+        "COMET": 89.975,
+        "MetricX": 1.574
+      }
+    },
+    "hieu": {
+      "gemmax2-2b-e2-human - gemmax2-2b": {
+        "spBLEU": {
+          "hieu": -0.027,
+          "ktc95": [
+            -0.4,
+            0.368
+          ]
+        },
+        "chrF++": {
+          "hieu": 0.025,
+          "ktc95": [
+            -0.245,
+            0.302
+          ]
+        },
+        "COMET": {
+          "hieu": 0.02,
+          "ktc95": [
+            -0.1,
+            0.143
+          ],
+          "thang_thua_hoa": [
+            371,
+            350,
+            291
+          ]
+        },
+        "MetricX": {
+          "hieu": 0.014,
+          "ktc95": [
+            -0.027,
+            0.057
+          ],
+          "thang_thua_hoa": [
+            382,
+            371,
+            259
+          ]
+        }
+      },
+      "gemmax2-2b-e3-sft-chosen - gemmax2-2b": {
+        "spBLEU": {
+          "hieu": 0.286,
+          "ktc95": [
+            -0.059,
+            0.653
+          ]
+        },
+        "chrF++": {
+          "hieu": 0.285,
+          "ktc95": [
+            0.036,
+            0.546
+          ]
+        },
+        "COMET": {
+          "hieu": 0.206,
+          "ktc95": [
+            0.111,
+            0.304
+          ],
+          "thang_thua_hoa": [
+            366,
+            257,
+            389
+          ]
+        },
+        "MetricX": {
+          "hieu": -0.03,
+          "ktc95": [
+            -0.069,
+            0.014
+          ],
+          "thang_thua_hoa": [
+            442,
+            288,
+            282
+          ]
+        }
+      },
+      "gemmax2-2b-e3-cpo - gemmax2-2b": {
+        "spBLEU": {
+          "hieu": -1.921,
+          "ktc95": [
+            -2.531,
+            -1.341
+          ]
+        },
+        "chrF++": {
+          "hieu": -0.929,
+          "ktc95": [
+            -1.318,
+            -0.536
+          ]
+        },
+        "COMET": {
+          "hieu": 0.527,
+          "ktc95": [
+            0.382,
+            0.672
+          ],
+          "thang_thua_hoa": [
+            523,
+            384,
+            105
+          ]
+        },
+        "MetricX": {
+          "hieu": -0.212,
+          "ktc95": [
+            -0.263,
+            -0.156
+          ],
+          "thang_thua_hoa": [
+            618,
+            331,
+            63
+          ]
+        }
+      },
+      "gemmax2-2b-e3-sft-chosen - gemmax2-2b-e2-human": {
+        "spBLEU": {
+          "hieu": 0.313,
+          "ktc95": [
+            -0.075,
+            0.693
+          ]
+        },
+        "chrF++": {
+          "hieu": 0.26,
+          "ktc95": [
+            -0.02,
+            0.541
+          ]
+        },
+        "COMET": {
+          "hieu": 0.186,
+          "ktc95": [
+            0.067,
+            0.306
+          ],
+          "thang_thua_hoa": [
+            406,
+            323,
+            283
+          ]
+        },
+        "MetricX": {
+          "hieu": -0.045,
+          "ktc95": [
+            -0.086,
+            -0.005
+          ],
+          "thang_thua_hoa": [
+            464,
+            358,
+            190
+          ]
+        }
+      },
+      "gemmax2-2b-e3-cpo - gemmax2-2b-e2-human": {
+        "spBLEU": {
+          "hieu": -1.894,
+          "ktc95": [
+            -2.538,
+            -1.279
+          ]
+        },
+        "chrF++": {
+          "hieu": -0.954,
+          "ktc95": [
+            -1.37,
+            -0.543
+          ]
+        },
+        "COMET": {
+          "hieu": 0.506,
+          "ktc95": [
+            0.362,
+            0.651
+          ],
+          "thang_thua_hoa": [
+            530,
+            389,
+            93
+          ]
+        },
+        "MetricX": {
+          "hieu": -0.226,
+          "ktc95": [
+            -0.284,
+            -0.17
+          ],
+          "thang_thua_hoa": [
+            645,
+            313,
+            54
+          ]
+        }
+      },
+      "gemmax2-2b-e3-cpo - gemmax2-2b-e3-sft-chosen": {
+        "spBLEU": {
+          "hieu": -2.207,
+          "ktc95": [
+            -2.782,
+            -1.647
+          ]
+        },
+        "chrF++": {
+          "hieu": -1.214,
+          "ktc95": [
+            -1.568,
+            -0.868
+          ]
+        },
+        "COMET": {
+          "hieu": 0.32,
+          "ktc95": [
+            0.191,
+            0.451
+          ],
+          "thang_thua_hoa": [
+            469,
+            386,
+            157
+          ]
+        },
+        "MetricX": {
+          "hieu": -0.181,
+          "ktc95": [
+            -0.238,
+            -0.122
+          ],
+          "thang_thua_hoa": [
+            582,
+            341,
+            89
+          ]
+        }
+      }
+    }
+  },
+  "vi-en": {
+    "diem": {
+      "gemmax2-2b": {
+        "spBLEU": 42.07,
+        "chrF++": 61.477,
+        "COMET": 87.796,
+        "MetricX": 2.239
+      },
+      "gemmax2-2b-e2-human": {
+        "spBLEU": 42.58,
+        "chrF++": 61.652,
+        "COMET": 87.778,
+        "MetricX": 2.277
+      },
+      "gemmax2-2b-e3-sft-chosen": {
+        "spBLEU": 42.439,
+        "chrF++": 61.822,
+        "COMET": 88.018,
+        "MetricX": 2.075
+      },
+      "gemmax2-2b-e3-cpo": {
+        "spBLEU": 41.449,
+        "chrF++": 62.045,
+        "COMET": 88.08,
+        "MetricX": 1.927
+      }
+    },
+    "hieu": {
+      "gemmax2-2b-e2-human - gemmax2-2b": {
+        "spBLEU": {
+          "hieu": 0.51,
+          "ktc95": [
+            0.007,
+            1.06
+          ]
+        },
+        "chrF++": {
+          "hieu": 0.174,
+          "ktc95": [
+            -0.177,
+            0.542
+          ]
+        },
+        "COMET": {
+          "hieu": -0.019,
+          "ktc95": [
+            -0.161,
+            0.131
+          ],
+          "thang_thua_hoa": [
+            339,
+            394,
+            279
+          ]
+        },
+        "MetricX": {
+          "hieu": 0.038,
+          "ktc95": [
+            -0.016,
+            0.093
+          ],
+          "thang_thua_hoa": [
+            357,
+            406,
+            249
+          ]
+        }
+      },
+      "gemmax2-2b-e3-sft-chosen - gemmax2-2b": {
+        "spBLEU": {
+          "hieu": 0.369,
+          "ktc95": [
+            -0.031,
+            0.754
+          ]
+        },
+        "chrF++": {
+          "hieu": 0.344,
+          "ktc95": [
+            0.068,
+            0.617
+          ]
+        },
+        "COMET": {
+          "hieu": 0.221,
+          "ktc95": [
+            0.104,
+            0.355
+          ],
+          "thang_thua_hoa": [
+            320,
+            258,
+            434
+          ]
+        },
+        "MetricX": {
+          "hieu": -0.163,
+          "ktc95": [
+            -0.209,
+            -0.119
+          ],
+          "thang_thua_hoa": [
+            436,
+            269,
+            307
+          ]
+        }
+      },
+      "gemmax2-2b-e3-cpo - gemmax2-2b": {
+        "spBLEU": {
+          "hieu": -0.621,
+          "ktc95": [
+            -1.257,
+            0.025
+          ]
+        },
+        "chrF++": {
+          "hieu": 0.568,
+          "ktc95": [
+            0.195,
+            0.968
+          ]
+        },
+        "COMET": {
+          "hieu": 0.284,
+          "ktc95": [
+            0.128,
+            0.447
+          ],
+          "thang_thua_hoa": [
+            452,
+            383,
+            177
+          ]
+        },
+        "MetricX": {
+          "hieu": -0.311,
+          "ktc95": [
+            -0.369,
+            -0.258
+          ],
+          "thang_thua_hoa": [
+            618,
+            282,
+            112
+          ]
+        }
+      },
+      "gemmax2-2b-e3-sft-chosen - gemmax2-2b-e2-human": {
+        "spBLEU": {
+          "hieu": -0.141,
+          "ktc95": [
+            -0.674,
+            0.374
+          ]
+        },
+        "chrF++": {
+          "hieu": 0.17,
+          "ktc95": [
+            -0.182,
+            0.509
+          ]
+        },
+        "COMET": {
+          "hieu": 0.24,
+          "ktc95": [
+            0.121,
+            0.362
+          ],
+          "thang_thua_hoa": [
+            435,
+            344,
+            233
+          ]
+        },
+        "MetricX": {
+          "hieu": -0.201,
+          "ktc95": [
+            -0.255,
+            -0.15
+          ],
+          "thang_thua_hoa": [
+            503,
+            312,
+            197
+          ]
+        }
+      },
+      "gemmax2-2b-e3-cpo - gemmax2-2b-e2-human": {
+        "spBLEU": {
+          "hieu": -1.131,
+          "ktc95": [
+            -1.833,
+            -0.438
+          ]
+        },
+        "chrF++": {
+          "hieu": 0.393,
+          "ktc95": [
+            -0.054,
+            0.824
+          ]
+        },
+        "COMET": {
+          "hieu": 0.302,
+          "ktc95": [
+            0.171,
+            0.436
+          ],
+          "thang_thua_hoa": [
+            480,
+            402,
+            130
+          ]
+        },
+        "MetricX": {
+          "hieu": -0.35,
+          "ktc95": [
+            -0.412,
+            -0.288
+          ],
+          "thang_thua_hoa": [
+            630,
+            286,
+            96
+          ]
+        }
+      },
+      "gemmax2-2b-e3-cpo - gemmax2-2b-e3-sft-chosen": {
+        "spBLEU": {
+          "hieu": -0.99,
+          "ktc95": [
+            -1.567,
+            -0.418
+          ]
+        },
+        "chrF++": {
+          "hieu": 0.224,
+          "ktc95": [
+            -0.106,
+            0.552
+          ]
+        },
+        "COMET": {
+          "hieu": 0.062,
+          "ktc95": [
+            -0.048,
+            0.175
+          ],
+          "thang_thua_hoa": [
+            388,
+            358,
+            266
+          ]
+        },
+        "MetricX": {
+          "hieu": -0.148,
+          "ktc95": [
+            -0.195,
+            -0.103
+          ],
+          "thang_thua_hoa": [
+            514,
+            298,
+            200
+          ]
+        }
+      }
+    }
+  }
+}

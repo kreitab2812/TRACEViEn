@@ -35,6 +35,9 @@ def parse_args():
     p.add_argument("--limit", type=int, help="chỉ dịch N câu đầu")
     p.add_argument("--batch-size", type=int, default=8)
     p.add_argument("--num-beams", type=int, default=1)
+    p.add_argument("--temperature", type=float, default=0.0, help="0 = greedy/beam; > 0 thì sinh ngẫu nhiên (E3)")
+    p.add_argument("--top-p", type=float, default=0.9, help="chỉ dùng khi --temperature > 0")
+    p.add_argument("--seed", type=int, default=42)
     p.add_argument("--max-new-tokens", type=int, default=256)
     p.add_argument("--dtype", choices=["bfloat16", "float16", "float32"], default="bfloat16")
     p.add_argument("--load-in-4bit", action="store_true")
@@ -80,7 +83,7 @@ def main():
     import torch
     from transformers import set_seed
 
-    set_seed(42)
+    set_seed(args.seed)
     data = read_jsonl(args.test)[: args.limit]
     src, tgt = args.direction.split("-")
     tok, model = load(args, family)
@@ -97,8 +100,10 @@ def main():
 
     eos = model.generation_config.eos_token_id
     eos = set(eos if isinstance(eos, list) else [eos]) | {tok.eos_token_id}
-    gen = dict(max_new_tokens=args.max_new_tokens, do_sample=False, num_beams=args.num_beams,
-               temperature=None, top_p=None, top_k=None, repetition_penalty=1.0,
+    sample = args.temperature > 0
+    gen = dict(max_new_tokens=args.max_new_tokens, do_sample=sample, num_beams=args.num_beams,
+               temperature=args.temperature if sample else None, top_p=args.top_p if sample else None,
+               top_k=0 if sample else None, repetition_penalty=1.0,
                eos_token_id=sorted(eos), pad_token_id=tok.pad_token_id)
 
     order = sorted(range(len(data)), key=lambda i: len(prompts[i]))  # gom câu gần độ dài

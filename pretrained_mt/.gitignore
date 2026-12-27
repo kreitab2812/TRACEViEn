@@ -10,6 +10,10 @@ results/*
 !results/e2_train_log.jsonl
 !results/e2_dev.csv
 !results/e2_logs/
+!results/e3_dev.csv
+!results/e3_flores.csv
+!results/e3_compare.json
+!results/e3_logs/
 runs/
 .ruff_cache/
 __pycache__/

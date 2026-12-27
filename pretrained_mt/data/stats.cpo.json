@@ -1,0 +1,53 @@
+{
+  "min_gap": 0.5,
+  "val": {
+    "cau_nguon": 400,
+    "cap": 362,
+    "bo:chenh_nho": 38,
+    "chosen:greedy": 100,
+    "chosen:human": 76,
+    "chosen:s1": 67,
+    "chosen:s2": 64,
+    "chosen:s3": 55,
+    "giu:en-vi": 179,
+    "giu:vi-en": 183,
+    "rejected:greedy": 23,
+    "rejected:human": 102,
+    "rejected:s1": 81,
+    "rejected:s2": 81,
+    "rejected:s3": 75,
+    "diem_trung_binh": {
+      "greedy": 2.878,
+      "human": 3.535,
+      "s1": 3.39,
+      "s2": 3.328,
+      "s3": 3.477
+    },
+    "sha256": "8c8b0ca01a32e170d258b9d8bd5e017fccacaba67292f5c76fe9037089d9648c"
+  },
+  "train": {
+    "cau_nguon": 5370,
+    "cap": 4855,
+    "bo:chenh_nho": 515,
+    "chosen:greedy": 1358,
+    "chosen:human": 956,
+    "chosen:s1": 853,
+    "chosen:s2": 845,
+    "chosen:s3": 843,
+    "giu:en-vi": 2371,
+    "giu:vi-en": 2484,
+    "rejected:greedy": 361,
+    "rejected:human": 1413,
+    "rejected:s1": 1003,
+    "rejected:s2": 1091,
+    "rejected:s3": 987,
+    "diem_trung_binh": {
+      "greedy": 2.774,
+      "human": 3.401,
+      "s1": 3.274,
+      "s2": 3.326,
+      "s3": 3.256
+    },
+    "sha256": "e939550f1565d457f906549219f93dd9d33f23fdac219204ede4f2621a08d667"
+  }
+}
