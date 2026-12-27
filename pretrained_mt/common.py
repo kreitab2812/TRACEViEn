@@ -1,7 +1,13 @@
 """Phần dùng chung: đường dẫn, JSONL, hướng dịch và prompt."""
 import json
 import os
+import sys
 from pathlib import Path
+
+# Windows mặc định cp1252 khi ghi log ra file/pipe, in tiếng Việt sẽ lỗi.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parent
 # Để cache HF trong dự án (ổ C sắp đầy); biến môi trường có sẵn vẫn được ưu tiên.

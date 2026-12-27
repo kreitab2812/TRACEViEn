@@ -21,11 +21,28 @@ Tải model vào `models/` (GemmaX2 ~6,4GB, COMET ~2,3GB):
 .venv-btl/Scripts/hf.exe download Unbabel/wmt22-comet-da --local-dir models/wmt22-comet-da
 ```
 
+Hunyuan-MT-7B (~16GB, chỉ cần nếu chạy lại phần này):
+
+```powershell
+.venv-btl/Scripts/hf.exe download tencent/Hunyuan-MT-7B --local-dir models/Hunyuan-MT-7B
+```
+
 Phiên bản chính xác đã chạy được: `requirements.lock.txt` (để đối chiếu).
 
-## Trạng thái
+## Kết quả E1 (FLORES-200 devtest, 1.012 câu)
 
-Đã chạy thử trọn quy trình với 20 câu FLORES đầu tiên mỗi chiều trên RTX 5060 Laptop 8GB (GemmaX2 2B, bf16, batch 8, VRAM đỉnh 5,0GB, khoảng 0,75 câu/giây). Lần chạy này chỉ để kiểm tra script, **chưa có kết quả E1**. Hunyuan-MT-7B và `--adapter` chưa được chạy thử.
+| Chiều | Model | spBLEU | chrF++ | COMET |
+|---|---|---:|---:|---:|
+| en-vi | GemmaX2-28-2B (bf16) | 44,56 | 60,76 | 89,45 |
+| en-vi | Hunyuan-MT-7B (4-bit NF4) | 33,20 | 55,65 | 89,78 |
+| vi-en | GemmaX2-28-2B (bf16) | 42,07 | 61,48 | 87,80 |
+| vi-en | Hunyuan-MT-7B (4-bit NF4) | 32,17 | 57,48 | 87,20 |
+
+- Greedy, batch 32, RTX 5060 Laptop 8GB. VRAM đỉnh khoảng 5,5GB cho cả hai. Số liệu: `results/e1_flores.csv`.
+- Hunyuan chạy 4-bit do giới hạn VRAM và không dùng sampling như model card khuyến nghị, nên so sánh chưa hoàn toàn ngang bằng.
+- Bản dịch của Hunyuan dài hơn đáp án khoảng 13% và diễn đạt tự do hơn, nên spBLEU thấp dù COMET gần bằng GemmaX2.
+- Tốc độ trong `.meta.json` không dùng được cho E4: xung GPU dao động mạnh giữa các lần chạy.
+- Chưa chạy: test phụ OPUS, `--adapter`.
 
 ## Dữ liệu
 
@@ -62,7 +79,7 @@ Mỗi dòng có `id`, `en`, `vi`. Riêng file `sft.*` có `prompt`, `completion`
 .venv-btl/Scripts/python.exe translate.py --model gemmax2-2b --direction en-vi --test data/test.flores.jsonl
 ```
 
-Đổi `--direction vi-en` cho chiều ngược lại. Tuỳ chọn hay dùng: `--limit 20`, `--batch-size`, `--load-in-4bit`, `--adapter`, `--attn`.
+Đổi `--direction vi-en` cho chiều ngược lại. Với GPU 8GB, chạy Hunyuan bằng `--model hunyuan-7b --load-in-4bit --batch-size 32`. Tuỳ chọn hay dùng: `--limit 20`, `--batch-size`, `--load-in-4bit`, `--adapter`, `--attn`.
 Kết quả vào `outputs/*.jsonl`, kèm `.meta.json` ghi cấu hình, tốc độ, VRAM.
 
 - Mặc định greedy để tái lập được. Model card Hunyuan-MT khuyến nghị sampling, cần ghi khác biệt này trong báo cáo.

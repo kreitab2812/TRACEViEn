@@ -4,5 +4,6 @@ models/
 data/raw/
 data/*.jsonl
 outputs/
-results/
+results/*
+!results/e1_flores.csv
 __pycache__/

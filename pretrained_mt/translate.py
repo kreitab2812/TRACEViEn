@@ -10,10 +10,16 @@ from pathlib import Path
 
 from common import DIRECTIONS, ROOT, gemmax_prompt, hunyuan_prompt, read_jsonl, write_jsonl
 
-LOCAL_GEMMAX = ROOT / "models" / "GemmaX2-28-2B-v0.1"
+
+def local_or_hub(repo):
+    """Dùng bản trong models/ nếu đã tải, không thì lấy từ Hugging Face."""
+    path = ROOT / "models" / repo.split("/")[1]
+    return str(path) if path.exists() else repo
+
+
 MODELS = {
-    "gemmax2-2b": str(LOCAL_GEMMAX) if LOCAL_GEMMAX.exists() else "xiaomi-research/GemmaX2-28-2B-v0.1",
-    "hunyuan-7b": "tencent/Hunyuan-MT-7B",
+    "gemmax2-2b": local_or_hub("xiaomi-research/GemmaX2-28-2B-v0.1"),
+    "hunyuan-7b": local_or_hub("tencent/Hunyuan-MT-7B"),
 }
 
 
@@ -96,7 +102,7 @@ def main():
     for b in range(0, len(order), args.batch_size):
         ids = order[b : b + args.batch_size]
         enc = tok([prompts[i] for i in ids], return_tensors="pt", padding=True,
-                  add_special_tokens=special).to(model.device)
+                  add_special_tokens=special, return_token_type_ids=False).to(model.device)
         with torch.inference_mode():
             out = model.generate(**enc, **gen)[:, enc["input_ids"].shape[1] :]
         for i, seq in zip(ids, out.tolist()):

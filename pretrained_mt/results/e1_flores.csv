@@ -1,0 +1,5 @@
+file,direction,n,spBLEU,chrF++,COMET,empty,truncated
+gemmax2-2b.test.flores.en-vi.jsonl,en-vi,1012,44.56,60.76,89.45,0,0
+gemmax2-2b.test.flores.vi-en.jsonl,vi-en,1012,42.07,61.48,87.80,0,0
+hunyuan-7b-4bit.test.flores.en-vi.jsonl,en-vi,1012,33.20,55.65,89.78,0,0
+hunyuan-7b-4bit.test.flores.vi-en.jsonl,vi-en,1012,32.17,57.48,87.20,0,0
