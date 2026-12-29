@@ -1,6 +1,6 @@
 # Dịch máy Anh–Việt với model có sẵn (GemmaX2, Hunyuan-MT)
 
-Phần dùng chung và E1/E2/E3 trong roadmap. Chạy mọi lệnh từ thư mục này.
+Phần dùng chung và E1/E2/E3/E4 trong roadmap. Chạy mọi lệnh từ thư mục này.
 
 Hai chiều: `en-vi` và `vi-en`. Cả nhóm dùng chung test set và cách chấm trong thư mục này.
 
@@ -206,6 +206,89 @@ Cần dữ liệu E2b (`download_data.py --human`, `prepare_human.py`) và Metri
 
 Rồi trong Git Bash: `bash run_e3_candidates.sh` (45 phút), `.venv-btl/Scripts/python.exe prepare_cpo.py` (7 phút), `bash run_e3.sh` (khoảng 2,5 giờ). Các bản sinh ngẫu nhiên có thể khác giữa các GPU, nên tập cặp có thể không giống hệt. So hai hệ bất kỳ: `compare.py`.
 
+## Kết quả E4: FlashAttention-4 và attention mặc định
+
+**Đổi so với roadmap:** FlashAttention-3 bắt buộc GPU H100/H800, không chạy được trên RTX 5060 Laptop. E4 dùng FlashAttention-4 (`flash-attn-4` 4.0.0b45, cùng nhóm tác giả, **bản beta**), có nhân tính toán riêng cho dòng GPU này và chạy được trên Windows. Kết quả này không suy ra được tốc độ của FA3 trên H100.
+
+Bốn loại attention trên cùng GemmaX2 (bf16), cùng input:
+
+| Tên | Là gì | Softcap của Gemma 2 |
+|---|---|---|
+| `eager` | Mặc định cho Gemma 2 trong E1–E3 | có |
+| `sdpa` | SDPA của Transformers. Trên Windows rơi về nhân `math` khi không có mask | không |
+| `sdpa_eff` | SDPA ép dùng nhân tiết kiệm bộ nhớ (`fa4.py`), mốc so công bằng hơn cho FA4 | không |
+| `fa4` | FlashAttention-4 | có |
+
+**Kết luận**
+- **Ngữ cảnh dài: FA4 có lợi rõ.** Đọc 4.000 token nhanh hơn eager 1,75 lần, phần VRAM tăng thêm giảm từ 1.793 xuống 692 MB.
+- **Dịch từng câu: FA4 không giúp.** Ở batch 32, FA4 chậm hơn eager khoảng 10%, vì câu ngắn nên attention chiếm ít thời gian, còn việc gói lại batch có đệm thì tốn thêm. Ở batch 1, FA4 nhanh hơn eager 7% nhưng vẫn chậm hơn `sdpa_eff`.
+- **Phần lớn lợi ích đến từ việc bỏ eager.** So với `sdpa_eff`, FA4 chỉ nhanh hơn 4–11% khi đọc 1.000–4.000 token, và VRAM gần như bằng nhau.
+- **Chất lượng dịch không đổi** ở mọi loại attention đã chấm.
+
+### Latency đọc prompt (GemmaX2, batch 1), mili giây
+
+| Token | eager | sdpa | sdpa_eff | FA4 | FA4 so với eager | FA4 so với sdpa_eff | VRAM thêm: eager (MB) | sdpa_eff | FA4 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 64 | 42,2 | 42,9 | 39,1 | 38,6 | 1,08× | 1,01× | 12 | 12 | 12 |
+| 256 | 58,1 | 60,5 | 55,4 | 54,4 | 1,07× | 1,02× | 47 | 46 | 46 |
+| 1.024 | 189 | 224 | 170 | 163 | 1,16× | 1,04× | 224 | 187 | 185 |
+| 2.048 | 477 | 598 | 362 | 339 | 1,41× | 1,07× | 613 | 366 | 364 |
+| 4.000 | 1.268 | 1.725 | 805 | 726 | 1,75× | 1,11× | 1.793 | 694 | 692 |
+
+VRAM thêm gồm cả bộ nhớ KV; model chiếm sẵn 4,88 GB.
+
+### Throughput khi sinh, token mới mỗi giây
+
+| Phép đo | eager | sdpa | sdpa_eff | FA4 | FA4 so với eager | FA4 so với sdpa_eff |
+|---|---:|---:|---:|---:|---:|---:|
+| Dịch FLORES, batch 1 | 24,4 | 26,4 | 29,6 | 26,1 | 1,07× | 0,87× |
+| Dịch FLORES, batch 32 | 508,7 | 504,9 | 506,4 | 454,6 | 0,90× | 0,90× |
+| Sinh tiếp sau ngữ cảnh 3.000 token | 17,8 | 15,1 | 21,1 | 22,2 | 1,24× | 1,05× |
+
+Mỗi câu sinh đúng 48 token để mọi loại làm cùng lượng việc. Batch 1 đo trên 4 câu, batch 32 trên 32 câu.
+
+### Riêng phép attention (một lớp, 8 đầu, 4 nhóm KV), mili giây
+
+| Token | eager | sdpa | sdpa_eff | FA4 | FA4 so với eager | FA4 so với sdpa_eff | VRAM thêm: eager (MB) | sdpa_eff | FA4 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 128 | 0,25 | 0,32 | 0,08 | 0,22 | 1,12× | 0,36× | 2 | 2 | <1 |
+| 512 | 0,30 | 0,63 | 0,17 | 0,24 | 1,27× | 0,74× | 24 | 10 | 2 |
+| 1.024 | 1,22 | 2,63 | 0,51 | 0,26 | 4,83× | 2,01× | 88 | 20 | 4 |
+| 2.048 | 6,17 | 10,8 | 1,75 | 0,79 | 7,88× | 2,22× | 336 | 40 | 8 |
+| 4.096 | 28,2 | 45,1 | 5,97 | 2,82 | 9,99× | 2,12× | 1.312 | 80 | 16 |
+
+Phép attention nhanh gần 10 lần ở 4.096 token nhưng cả model chỉ nhanh 1,75 lần, vì phần còn lại (MLP, chuẩn hóa...) không đổi. Ở 128 và 512 token, `sdpa_eff` nhanh hơn FA4.
+
+### Chất lượng (FLORES devtest, spBLEU / chrF++ / COMET)
+
+| Attention | en-vi | vi-en |
+|---|---|---|
+| eager (E1) | 44,56 / 60,76 / 89,45 | 42,07 / 61,48 / 87,80 |
+| sdpa | 44,62 / 60,82 / 89,43 | 42,11 / 61,51 / 87,78 |
+| FA4 | 44,64 / 60,83 / 89,45 | 42,08 / 61,45 / 87,79 |
+
+Mọi khoảng tin cậy 95% của hiệu điểm đều chứa 0 (`results/e4_quality.json`). Khoảng 15% câu có chữ khác eager do làm tròn bf16: logit của FA4 lệch 0,044 so với eager, bằng mức lệch khi chỉ đổi cỡ batch của eager. Bỏ softcap (`sdpa`) cũng không làm điểm đổi đáng kể.
+
+### Cách đo và giới hạn
+
+- 9 vòng, mỗi vòng chạy đủ bốn loại và đảo thứ tự ở vòng sau; lấy trung vị, tỉ lệ tính trong từng vòng. Xung GPU khi đo 2.707–2.752 MHz (p10–p90). Số từng vòng: `results/e4_bench.json`.
+- Một máy, một model, chỉ đo suy luận; chưa đo train. Ngữ cảnh tối đa 4.096 token vì GemmaX2 dùng cửa sổ trượt từ đó.
+- `fa4.py` thay hai thư viện không có trên Windows (`fcntl`, `triton`) bằng bản rỗng vì attention không cần tới. Chỉ chạy một tiến trình FA4 cùng lúc.
+- Trên Linux, SDPA có sẵn nhân flash nên kết quả của `sdpa` có thể khác hẳn.
+- Chưa làm NSA (Native Sparse Attention): kiến trúc này phải train cùng model từ đầu, không thay thẳng vào GemmaX2 được.
+
+### Chạy lại E4
+
+```powershell
+uv venv --python 3.12 .venv-e4
+```
+
+```powershell
+uv pip install --python .venv-e4/Scripts/python.exe --index-strategy unsafe-best-match -r requirements.txt -r requirements-e4.txt
+```
+
+Rồi `bash run_e4.sh` (Git Bash, khoảng 25 phút, cần đầu ra E1 và MetricX-24). Dịch bằng FA4: thêm `--attn fa4` vào `translate.py`.
+
 ## Dữ liệu
 
 Repo **không chứa câu dữ liệu** vì OPUS-100 không ghi rõ giấy phép (metadata trên Hugging Face là `unknown`). Mỗi người tự tạo, khoảng 85MB tải về:
@@ -246,7 +329,7 @@ Mỗi dòng có `id`, `en`, `vi`. Riêng file `sft.*` có `prompt`, `completion`
 Kết quả vào `outputs/*.jsonl`, kèm `.meta.json` ghi cấu hình, tốc độ, VRAM.
 
 - Mặc định greedy để tái lập được. Model card Hunyuan-MT khuyến nghị sampling, cần ghi khác biệt này trong báo cáo.
-- GemmaX2 (kiến trúc Gemma 2) mặc định `--attn eager`: `sdpa` bỏ qua attention logit softcapping, nên đầu ra có thể khác. **TV2 cần lưu ý khi so sánh attention.**
+- GemmaX2 (kiến trúc Gemma 2) mặc định `--attn eager`: `sdpa` bỏ qua attention logit softcapping, nên đầu ra có thể khác chút ít (xem E4).
 
 ## Chấm điểm
 

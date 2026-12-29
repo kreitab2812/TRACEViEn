@@ -41,8 +41,8 @@ def parse_args():
     p.add_argument("--max-new-tokens", type=int, default=256)
     p.add_argument("--dtype", choices=["bfloat16", "float16", "float32"], default="bfloat16")
     p.add_argument("--load-in-4bit", action="store_true")
-    p.add_argument("--attn", choices=["eager", "sdpa", "flash_attention_2"],
-                   help="mặc định: eager cho GemmaX2 (sdpa bỏ qua logit softcapping), sdpa cho Hunyuan")
+    p.add_argument("--attn", choices=["eager", "sdpa", "flash_attention_2", "fa4"],
+                   help="mặc định: eager cho GemmaX2 (sdpa bỏ qua logit softcapping), sdpa cho Hunyuan; fa4 = FlashAttention-4 (E4)")
     return p.parse_args()
 
 
@@ -50,6 +50,9 @@ def load(args, family):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
+    if args.attn == "fa4":
+        import fa4
+        fa4.register()
     path = MODELS.get(args.model, args.model)
     dtype = getattr(torch, args.dtype)
     kwargs = {"dtype": dtype, "attn_implementation": args.attn, "device_map": {"": 0}}

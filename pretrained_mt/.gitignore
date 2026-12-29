@@ -1,4 +1,5 @@
 .venv-btl/
+.venv-e4/
 .cache/
 models/
 data/raw/
@@ -14,6 +15,8 @@ results/*
 !results/e3_flores.csv
 !results/e3_compare.json
 !results/e3_logs/
+!results/e4_bench.json
+!results/e4_quality.json
 runs/
 .ruff_cache/
 __pycache__/
