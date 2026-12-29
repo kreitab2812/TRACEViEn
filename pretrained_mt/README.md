@@ -1,8 +1,22 @@
 # Dịch máy Anh–Việt với model có sẵn (GemmaX2, Hunyuan-MT)
 
-Phần dùng chung và E1–E5 trong roadmap. Chạy mọi lệnh từ thư mục này.
+Phần dùng chung và E1–E5 trong roadmap. Chạy mọi lệnh từ thư mục gốc của project.
 
-Hai chiều: `en-vi` và `vi-en`. Cả nhóm dùng chung test set và cách chấm trong thư mục này.
+Hai chiều: `en-vi` và `vi-en`. Cả nhóm dùng chung test set và cách chấm trong project này.
+
+## Demo
+
+```powershell
+.venv-e4/Scripts/python.exe demo.py
+```
+
+Rồi mở http://localhost:8765. Demo chạy hoàn toàn trên máy, gồm ba trang:
+
+- **Dịch:** nhập câu, xem GemmaX2 gốc, SFT và CPO (E3) dịch cạnh nhau; đổi được loại attention (E4).
+- **Diffusion và AR:** hai model E5 dịch cùng một câu, phát lại từng bước theo thời gian thật hoặc chậm lại.
+- **Kết quả:** bảng điểm FLORES của E1–E5.
+
+Cần GemmaX2 trong `models/`. Trang Diffusion cần thêm hai model E5 và `.venv-e4` (mục E4, E5). Adapter không có trên GitHub: chưa có thì trang Dịch chỉ chạy bản gốc, trang Diffusion dùng model chưa fine-tune. Lần chạy đầu và mỗi lần đổi giữa hai trang mất khoảng 5–20 giây để nạp model, nên khi trình bày hãy chạy trước một câu ở trang định dùng. Cần khoảng 7GB VRAM trống.
 
 ## Cài đặt (Windows, GPU NVIDIA)
 
@@ -420,7 +434,7 @@ Kết quả vào `outputs/*.jsonl`, kèm `.meta.json` ghi cấu hình, tốc đ�
 .venv-btl/Scripts/python.exe evaluate.py outputs/*.jsonl
 ```
 
-spBLEU (sacreBLEU, tokenizer `flores200`, cùng cấu hình với `mt/`), chrF++ (`word_order=2`), COMET (`wmt22-comet-da`, nhân 100). Bảng tổng hợp: `results/metrics.csv`.
+spBLEU (sacreBLEU, tokenizer `flores200`, cùng cấu hình với `mt/metrics.py` ở nhánh `Hien-branch`), chrF++ (`word_order=2`), COMET (`wmt22-comet-da`, nhân 100). Bảng tổng hợp: `results/metrics.csv`.
 Không so điểm giữa hai chiều với nhau vì khác ngôn ngữ đích.
 
 **TV3:** muốn dùng chung `evaluate.py`, ghi đầu ra dạng JSONL với các trường `id`, `direction`, `src`, `ref`, `hyp`.

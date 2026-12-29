@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Demo dịch Anh–Việt</title>
+<style>
+:root{color-scheme:light;--bg:#e9eaec;--panel:#fff;--ink:#111315;--soft:#5b6168;--line:#c9ccd1;--accent:#d63f00}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:18px max(5vw,16px) 0}
+header h1{font-size:26px;line-height:1.2;margin:0 0 14px;font-weight:600}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#c6cad0;font:inherit;padding:10px 16px;min-height:44px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:600}
+main{padding:26px max(5vw,16px) 48px;max-width:1500px;margin:auto}
+textarea{width:100%;min-height:92px;font:inherit;font-size:19px;padding:14px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin:14px 0}
+label{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=checkbox],input[type=range]{accent-color:var(--accent)}input[type=checkbox]{width:20px;height:20px}
+select,.btn{font:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn{cursor:pointer}.btn:hover{border-color:var(--ink)}
+.go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;padding:8px 26px}.go:disabled{background:#8d9299;border-color:#8d9299;cursor:wait}
+.eg{font-size:15px;color:var(--soft)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px;margin-top:20px}
+.card{background:var(--panel);padding:18px 20px;display:flex;flex-direction:column}
+.card h2{font-size:17px;margin:0 0 10px}.card .out{font-size:20px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;flex:1;margin:0}
+.meta{color:var(--soft);font-size:15px;margin:14px 0 0;font-variant-numeric:tabular-nums}
+.msg{min-height:26px;margin:8px 0;color:var(--soft)}.msg.err{color:#a11;font-weight:600}
+.lane .out{min-height:120px}.hide{display:inline-block;width:.85em;height:.95em;margin:0 2px;background:var(--line);vertical-align:-.12em}
+.clock{font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1;margin-bottom:12px}
+.scroll{overflow-x:auto;background:var(--panel);padding:6px 20px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}thead tr:first-child th{text-align:center}td b{color:var(--accent)}
+p.note{max-width:78ch}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dịch máy Anh–Việt: demo E1–E5</h1>
+  <nav role="tablist">
+    <button role="tab" id="tab-dich" aria-selected="true">Dịch</button>
+    <button role="tab" id="tab-dua" aria-selected="false">Diffusion và AR</button>
+    <button role="tab" id="tab-diem" aria-selected="false">Kết quả</button>
+  </nav>
+</header>
+<main>
+  <section id="nhap">
+    <textarea id="text" aria-label="Câu cần dịch" placeholder="Nhập câu cần dịch, mỗi dòng một câu"></textarea>
+    <div class="row">
+      <button class="btn" id="chieu" title="Đổi chiều dịch"></button>
+      <span class="eg">Câu mẫu:</span><span id="mau" class="row" style="margin:0"></span>
+    </div>
+  </section>
+
+  <section id="dich">
+    <div class="row">
+      <span id="he" class="row" style="margin:0"></span>
+      <label>Attention <select id="attn"></select></label>
+      <button class="btn go" id="chay">Dịch</button>
+    </div>
+    <div class="msg" id="msg1" role="status"></div>
+    <div class="cols" id="kq"></div>
+    <p class="note eg" id="luu" hidden>SFT và CPO hiện chậm hơn bản gốc vì demo giữ adapter rời để đổi qua lại nhanh; khi gộp adapter vào model thì ba bản có cùng khối lượng tính. Thời gian ở đây chỉ để tham khảo, số đo chính thức nằm ở E4.</p>
+  </section>
+
+  <section id="dua" hidden>
+    <p class="note">Hai model cùng cỡ 1,5 tỉ tham số, fine-tune trên cùng dữ liệu. AR viết lần lượt từng token. Diffusion chốt các ô che khi đủ tự tin: ngưỡng càng thấp thì càng nhanh và càng dễ sai.</p>
+    <div class="row">
+      <label>Ngưỡng tự tin <input type="range" id="nguong" min="0" max="0.9" step="0.1" value="0.9"> <output id="so">0,9</output></label>
+      <label>Tốc độ phát <select id="toc"><option value="1">đúng thời gian thật</option><option value="0.33" selected>chậm 3 lần</option><option value="0.1">chậm 10 lần</option></select></label>
+      <button class="btn go" id="chay2">Chạy cả hai</button>
+      <button class="btn" id="lai" hidden>Phát lại</button>
+    </div>
+    <div class="msg" id="msg2" role="status"></div>
+    <div class="cols">
+      <div class="card lane"><h2>AR (Qwen2.5-1.5B)</h2><div class="clock" id="c-ar">–</div><p class="out" id="o-ar"></p><p class="meta" id="m-ar"></p></div>
+      <div class="card lane"><h2>Diffusion (Fast-dLLM v2 1.5B)</h2><div class="clock" id="c-diffusion">–</div><p class="out" id="o-diffusion"></p><p class="meta" id="m-diffusion"></p></div>
+    </div>
+  </section>
+
+  <section id="diem" hidden>
+    <p class="note">FLORES-200 devtest, 1.012 câu mỗi chiều; điểm cao là tốt. Hai hệ E5 nhỏ hơn và không chuyên dịch, chỉ nên so với nhau. Số tô màu là cao nhất cột.</p>
+    <div class="scroll"><table><thead>
+      <tr><th colspan="2"></th><th colspan="3">Anh → Việt</th><th colspan="3">Việt → Anh</th></tr>
+      <tr><th>TN</th><th>Hệ</th><th>spBLEU</th><th>chrF++</th><th>COMET</th><th>spBLEU</th><th>chrF++</th><th>COMET</th></tr>
+    </thead><tbody id="bang"></tbody></table></div>
+  </section>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id), el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e };
+const vn = (x, n) => Number(x).toLocaleString("vi-VN", { minimumFractionDigits: n, maximumFractionDigits: n });
+const EG = {
+  "en-vi": [["Đời thường", "Could you tell me how to get to the train station? My phone just died."],
+    ["Tin tức", "The city council approved a plan on Tuesday to replace all diesel buses with electric ones by 2030, despite concerns about the cost."],
+    ["Thành ngữ", "He thought the exam would be a piece of cake, but it turned out to be a tough nut to crack."]],
+  "vi-en": [["Đời thường", "Bạn chỉ giúp mình đường ra ga tàu với, điện thoại mình vừa hết pin."],
+    ["Tin tức", "Hôm thứ Ba, hội đồng thành phố đã thông qua kế hoạch thay toàn bộ xe buýt chạy dầu bằng xe điện trước năm 2030, bất chấp lo ngại về chi phí."],
+    ["Thành ngữ", "Có công mài sắt có ngày nên kim, cậu cứ kiên trì là sẽ làm được."]]
+};
+let dir = "en-vi", race = null, playing = 0, info = null;
+
+function setDir(d) {
+  dir = d;
+  $("chieu").textContent = d === "en-vi" ? "Anh → Việt ⇄" : "Việt → Anh ⇄";
+  $("mau").replaceChildren(...EG[d].map(([name, text]) => { const b = el("button", name, "btn"); b.onclick = () => { $("text").value = text }; return b }));
+}
+$("chieu").onclick = () => { const old = $("text").value, i = EG[dir].findIndex(e => e[1] === old); setDir(dir === "en-vi" ? "vi-en" : "en-vi"); if (i >= 0) $("text").value = EG[dir][i][1] };
+
+const tabs = ["dich", "dua", "diem"];
+for (const t of tabs) $("tab-" + t).onclick = () => {
+  for (const x of tabs) { $(x).hidden = x !== t; $("tab-" + x).setAttribute("aria-selected", x === t) }
+  $("nhap").hidden = t === "diem";
+};
+
+async function call(path, body, msg, button) {
+  $(msg).className = "msg"; button.disabled = true;
+  const t0 = Date.now(), tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); $(msg).textContent = `Đang chạy… ${s} giây` + (s > 4 ? " (lần đầu phải nạp model)" : "") }, 250);
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }), data = await r.json();
+    if (!r.ok) throw Error(data.error);
+    clearInterval(tick); $(msg).textContent = ""; return data;
+  } catch (e) { clearInterval(tick); $(msg).className = "msg err"; $(msg).textContent = e.message === "Failed to fetch" ? "Không kết nối được. Kiểm tra cửa sổ đang chạy demo.py." : e.message }
+  finally { button.disabled = false }
+}
+
+$("chay").onclick = async () => {
+  const systems = [...document.querySelectorAll("#he input:checked")].map(x => x.value);
+  const data = await call("/api/translate", { text: $("text").value, direction: dir, systems, attn: $("attn").value }, "msg1", $("chay"));
+  if (data) { $("luu").hidden = false; $("kq").replaceChildren(...data.results.map(r => { const c = el("div", null, "card"); c.append(el("h2", r.name), el("p", r.text, "out"), el("p", `${vn(r.ms / 1000, 2)} giây, ${r.tokens} token`, "meta")); return c })) }
+};
+
+function draw(kind, frame) {
+  $("o-" + kind).replaceChildren(...frame.parts.flatMap(p => typeof p === "number" ? Array.from({ length: p }, () => el("span", null, "hide")) : [document.createTextNode(p)]));
+}
+function play() {
+  if (!race) return;
+  const id = ++playing, speed = Number($("toc").value), t0 = performance.now();
+  for (const k of ["ar", "diffusion"]) $("m-" + k).textContent = "";
+  const step = () => {
+    if (id !== playing) return;
+    const t = (performance.now() - t0) * speed; let busy = false;
+    for (const k of ["ar", "diffusion"]) {
+      const r = race[k], now = Math.min(t, r.ms); let i = 0;
+      while (i + 1 < r.frames.length && r.frames[i + 1].t <= now) i++;
+      if (now >= r.ms) i = r.frames.length - 1; else busy = true;
+      draw(k, r.frames[i]); $("c-" + k).textContent = vn(now / 1000, 2) + " giây";
+      if (now >= r.ms) $("m-" + k).textContent = `${r.steps} lần chạy model, ${r.tokens} token, ${vn(r.tokens / r.steps, 2)} token mỗi lần`;
+    }
+    if (busy) requestAnimationFrame(step);
+  };
+  step();
+}
+$("chay2").onclick = async () => {
+  const data = await call("/api/race", { text: $("text").value, direction: dir, threshold: Number($("nguong").value) }, "msg2", $("chay2"));
+  if (data) { race = data; $("lai").hidden = false; play() }
+};
+$("lai").onclick = play;
+$("nguong").oninput = () => { $("so").textContent = vn($("nguong").value, 1) };
+
+setDir("en-vi"); $("text").value = EG["en-vi"][0][1];
+fetch("/api/info").then(r => r.json()).then(x => {
+  info = x; $("text").maxLength = x.max_chars;
+  $("he").replaceChildren(...x.systems.map(s => { const l = el("label"), c = el("input"); c.type = "checkbox"; c.value = s.id; c.checked = c.disabled = false; c.checked = s.ok; c.disabled = !s.ok; l.append(c, s.name + (s.ok ? "" : " (chưa có adapter)")); return l }));
+  $("attn").replaceChildren(...x.attention.map(([v, n]) => { const o = el("option", n); o.value = v; return o }));
+  if (!x.gemma) { $("chay").disabled = true; $("msg1").textContent = "Chưa có GemmaX2 trong models/. Xem README." }
+  if (!x.e5) { $("chay2").disabled = true; $("msg2").textContent = "Chưa có hai model E5 hoặc chưa cài .venv-e4. Xem README." }
+  else if (!x.e5_tuned) $("msg2").textContent = "Chưa có adapter E5: đang dùng model gốc chưa fine-tune.";
+  const dirs = ["en-vi", "vi-en"], best = dirs.map(d => [0, 1, 2].map(i => Math.max(...x.results.map(r => r[d] ? Number(r[d][i]) : 0))));
+  $("bang").replaceChildren(...x.results.map(r => { const tr = el("tr"); tr.append(el("td", r.exp), el("td", r.name)); dirs.forEach((d, j) => [0, 1, 2].forEach(i => { const td = el("td"); if (r[d]) td.append(Number(r[d][i]) === best[j][i] ? el("b", vn(r[d][i], 2)) : vn(r[d][i], 2)); tr.append(td) })); return tr }));
+}).catch(() => { $("msg1").className = "msg err"; $("msg1").textContent = "Không kết nối được với demo.py." });
+}
+</script>
+</body>
+</html>

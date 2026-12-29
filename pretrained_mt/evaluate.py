@@ -19,7 +19,7 @@ def surface_scores(rows):
     from sacrebleu.metrics import BLEU, CHRF
 
     hyps, refs = [r["hyp"] for r in rows], [[r["ref"] for r in rows]]
-    # Cùng cấu hình với mt/metrics.py để điểm của cả nhóm so được với nhau.
+    # Cùng cấu hình với mt/metrics.py ở nhánh Hien-branch để điểm của cả nhóm so được với nhau.
     bleu = BLEU(tokenize="flores200")  # spBLEU
     chrf = CHRF(word_order=2)  # chrF++
     result = {"spBLEU": bleu.corpus_score(hyps, refs).score,
