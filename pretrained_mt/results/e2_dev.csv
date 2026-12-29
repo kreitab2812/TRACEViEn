@@ -1,4 +1,4 @@
-file,direction,n,spBLEU,chrF++,COMET,empty,truncated
+﻿file,direction,n,spBLEU,chrF++,COMET,empty,truncated
 dev.base.en-vi.jsonl,en-vi,997,47.19,62.75,90.15,0,1
 dev.base.vi-en.jsonl,vi-en,997,42.98,61.94,88.13,0,1
 dev.e2-s050.en-vi.jsonl,en-vi,997,46.77,62.56,89.87,0,0
@@ -19,3 +19,9 @@ dev.human-lr1e4-last.en-vi.jsonl,en-vi,997,45.84,61.77,90.20,0,0
 dev.human-lr1e4-last.vi-en.jsonl,vi-en,997,41.88,60.70,87.55,0,1
 dev.human-lr2e5-best.en-vi.jsonl,en-vi,997,47.31,62.95,90.24,0,0
 dev.human-lr2e5-best.vi-en.jsonl,vi-en,997,43.14,61.76,87.97,0,1
+dev.mix-step-1060.en-vi.jsonl,en-vi,997,45.78,61.79,89.47,0,0
+dev.mix-step-1060.vi-en.jsonl,vi-en,997,43.59,62.32,88.07,0,1
+dev.mix-step-1585.en-vi.jsonl,en-vi,997,45.59,61.61,89.42,0,0
+dev.mix-step-1585.vi-en.jsonl,vi-en,997,43.44,62.31,88.05,0,1
+dev.mix-step-530.en-vi.jsonl,en-vi,997,46.41,62.31,89.77,0,0
+dev.mix-step-530.vi-en.jsonl,vi-en,997,43.21,62.05,87.99,0,1

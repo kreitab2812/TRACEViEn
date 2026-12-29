@@ -1,0 +1,7 @@
+﻿file,direction,n,spBLEU,chrF++,COMET,empty,truncated
+e5-ar.test.flores.en-vi.jsonl,en-vi,1012,31.05,49.50,84.71,0,1
+e5-ar.test.flores.vi-en.jsonl,vi-en,1012,34.88,55.55,85.68,0,1
+e5-diffusion.test.flores.en-vi.jsonl,en-vi,1012,25.32,45.15,77.57,0,1
+e5-diffusion.test.flores.vi-en.jsonl,vi-en,1012,30.35,52.42,83.95,0,2
+e5-diffusion-t05.test.flores.en-vi.jsonl,en-vi,1012,22.51,43.07,73.93,0,4
+e5-diffusion-t05.test.flores.vi-en.jsonl,vi-en,1012,28.17,51.03,81.84,0,2

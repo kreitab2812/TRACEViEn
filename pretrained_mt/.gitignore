@@ -17,6 +17,9 @@ results/*
 !results/e3_logs/
 !results/e4_bench.json
 !results/e4_quality.json
+!results/e5_*.csv
+!results/e5_*.json
+!results/e5_logs/
 runs/
 .ruff_cache/
 __pycache__/

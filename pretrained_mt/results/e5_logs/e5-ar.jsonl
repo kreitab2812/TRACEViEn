@@ -1,0 +1,4 @@
+{"step": 0, "dev": 1.3494, "train": null, "minutes": 0.08, "peak_vram_gb": 6.81}
+{"step": 528, "dev": 1.1247, "train": 0.9824, "minutes": 8.49, "peak_vram_gb": 6.81}
+{"step": 1056, "dev": 1.1081, "train": 0.9144, "minutes": 16.94, "peak_vram_gb": 6.81}
+{"step": 1584, "dev": 1.1039, "train": 0.8886, "minutes": 25.14, "peak_vram_gb": 6.81}

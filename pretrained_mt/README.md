@@ -1,6 +1,6 @@
 # Dịch máy Anh–Việt với model có sẵn (GemmaX2, Hunyuan-MT)
 
-Phần dùng chung và E1/E2/E3/E4 trong roadmap. Chạy mọi lệnh từ thư mục này.
+Phần dùng chung và E1–E5 trong roadmap. Chạy mọi lệnh từ thư mục này.
 
 Hai chiều: `en-vi` và `vi-en`. Cả nhóm dùng chung test set và cách chấm trong thư mục này.
 
@@ -56,6 +56,8 @@ Tóm tắt trên FLORES devtest (spBLEU / chrF++ / COMET):
 
 **E2a kém E1 ở en-vi. E2b ngang E1**: trong sáu khoảng tin cậy 95% của E2b − E1, năm khoảng chứa 0; riêng vi-en spBLEU ở sát ranh giới ([+0,01; +1,06] với 2.000 mẫu bootstrap, [−0,04; +1,11] với 1.000 mẫu). Chưa cấu hình E2 nào vượt model gốc một cách đáng tin; xem E3.
 
+**Cập nhật từ E5 (29/12/2026): dữ liệu MTet không vô dụng, nó chỉ không giúp được GemmaX2.** Cùng một bộ dữ liệu làm Qwen2.5-1.5B tốt lên rõ nhưng làm GemmaX2 kém đi (mục E2c). Điểm E2a, E2b và cấu hình được chọn không đổi.
+
 ### E2a: MTet
 
 Cùng cách dịch và chấm như E1 (bf16, greedy, batch 32). KTC 95% của E2 − E1: bootstrap theo cặp câu.
@@ -69,7 +71,7 @@ Cùng cách dịch và chấm như E1 (bf16, greedy, batch 32). KTC 95% của E2
 | vi-en | chrF++ | 61,48 | **61,92** | [+0,08; +0,82] |
 | vi-en | COMET | 87,80 | 87,82 | [−0,11; +0,16] |
 
-- **Fine-tune không cải thiện model**: en-vi kém đi ở cả ba chỉ số; vi-en nhỉnh hơn chút về spBLEU/chrF++, COMET coi như hòa.
+- **Fine-tune trên MTet không cải thiện GemmaX2** (không suy rộng cho model khác, xem E2c): en-vi kém đi ở cả ba chỉ số; vi-en nhỉnh hơn chút về spBLEU/chrF++, COMET coi như hòa.
 - Loss trên MTet validation giảm (1,095 → 1,034) nhưng loss trên FLORES dev tăng (0,775 → 0,797). Log: `results/e2_train_log.jsonl`, điểm: `results/e2_flores.csv`.
 - Checkpoint được chấm là bước 250/2.500: loss FLORES dev thấp nhất trong các bước đã train (0,786), nhưng vẫn cao hơn model gốc.
 - Mới chạy một seed và một cấu hình, nên chưa kết luận được cho mọi cách fine-tune.
@@ -87,8 +89,11 @@ Các biến thể được so trên FLORES **dev** (997 câu mỗi chiều). Ti�
 | E2a bước cuối, cường độ adapter 0,25 | 47,04 / 90,04 | 43,30 / 88,12 | 89,08 |
 | E2a bước 250, cường độ 0,5 | 46,77 / 89,87 | 43,23 / 88,06 | 88,97 |
 | E2a bước cuối, cường độ 0,5 | 46,47 / 89,78 | 43,35 / 88,08 | 88,93 |
+| E2c: MTet lọc chặt + người dịch, bước 530 (*) | 46,41 / 89,77 | 43,21 / 87,99 | 88,88 |
 | Người dịch, lr 1e-4, bước cuối | 45,84 / 90,20 | 41,88 / 87,55 | 88,88 |
+| E2c, bước 1.060 (*) | 45,78 / 89,47 | 43,59 / 88,07 | 88,77 |
 | MTet 10.000 cặp, lr 2e-5 | 45,92 / 89,38 | 43,58 / 88,10 | 88,74 |
+| E2c, bước cuối (*) | 45,59 / 89,42 | 43,44 / 88,05 | 88,74 |
 | MTet 10.000 cặp lọc chặt, lr 2e-5 | 45,66 / 89,17 | 43,92 / 88,16 | 88,67 |
 
 (*) Thêm sau khi đã xem các số còn lại; không làm đổi lựa chọn.
@@ -110,6 +115,19 @@ Chạy lại (sau khi có E2a, vì các dòng "cường độ adapter" dùng l�
 ```
 
 Rồi chạy `bash run_e2_search.sh` (Git Bash, khoảng 2,5 giờ). Log train: `results/e2_logs/`.
+
+### E2c: cùng dữ liệu, hai model khác nhau
+
+E5 cho thấy bộ trộn MTet lọc chặt (10.000 cặp) + người dịch (2.685 cặp) giúp Qwen2.5-1.5B, nên GemmaX2 được train trên đúng bộ đó (lr 1e-4, 1 epoch, 36 phút) để kiểm chứng.
+
+| Model | COMET dev trước khi train (en-vi / vi-en) | Thay đổi en-vi, KTC 95% | Thay đổi vi-en, KTC 95% |
+|---|---|---|---|
+| Qwen2.5-1.5B (200 câu) | 82,66 / 85,64 | **+2,51 [+1,48; +3,56]** | +0,41 [−0,15; +0,98] |
+| GemmaX2-28-2B (997 câu, mốc tốt nhất) | 90,15 / 88,13 | **−0,38 [−0,55; −0,21]** | **−0,14 [−0,27; −0,03]** |
+
+- Dữ liệu này giúp model còn yếu và làm hại model đã giỏi. Cách hiểu hợp lý nhất: bản dịch trong MTet kém hơn bản dịch của chính GemmaX2, nên học theo thì đi lùi. Điều này khớp với E3, nơi SFT trên các bản dịch **được chọn** lại có ích.
+- Đây là cách giải thích, chưa phải chứng minh: hai model còn khác kiến trúc và cách train trước đó; mỗi bên một seed; mốc được chọn trên chính tập dev này.
+- E2c không vượt model gốc trên dev nên không chấm test. Chạy lại: `bash run_e2_mix.sh`.
 
 ### Cấu hình và cách chạy lại E2a
 
@@ -288,6 +306,71 @@ uv pip install --python .venv-e4/Scripts/python.exe --index-strategy unsafe-best
 ```
 
 Rồi `bash run_e4.sh` (Git Bash, khoảng 25 phút, cần đầu ra E1 và MetricX-24). Dịch bằng FA4: thêm `--attn fa4` vào `translate.py`.
+
+## Kết quả E5: diffusion và AR
+
+**Đổi so với roadmap:** không tìm thấy mã nguồn của DIFFGLAT và Diff-DAT. E5 dùng **Fast-dLLM v2 1.5B**, model diffusion theo khối đã công bố trọng số, và so với **Qwen2.5-1.5B-Instruct**, chính model AR mà nó được phát triển từ đó. Hai bên cùng kiến trúc, kích thước và bộ token, cùng được fine-tune trên một bộ dữ liệu.
+
+Đây là dạng **lai**: trong mỗi khối 32 token, các token được chốt song song theo nhiều bước; giữa các khối vẫn lần lượt. Kết quả không đại diện cho mọi phương pháp NAR.
+
+### Chất lượng (FLORES devtest, 1.012 câu mỗi chiều, sau fine-tune)
+
+| Hệ | en-vi (spBLEU / chrF++ / COMET) | vi-en |
+|---|---|---|
+| AR | **31,05 / 49,50 / 84,71** | **34,88 / 55,55 / 85,68** |
+| Diffusion, ngưỡng 0,9 (mặc định) | 25,32 / 45,15 / 77,57 | 30,35 / 52,42 / 83,95 |
+| Diffusion, ngưỡng 0,5 | 22,51 / 43,07 / 73,93 | 28,17 / 51,03 / 81,84 |
+
+Diffusion (0,9) trừ AR, KTC 95%, và số câu thắng / thua / hòa theo COMET:
+
+| Chiều | spBLEU | chrF++ | COMET | Thắng / thua / hòa |
+|---|---|---|---|---|
+| en-vi | −5,73 [−6,36; −5,08] | −4,35 [−4,89; −3,79] | −7,14 [−7,67; −6,62] | 158 / 854 / 0 |
+| vi-en | −4,53 [−5,30; −3,67] | −3,14 [−3,76; −2,49] | −1,74 [−2,06; −1,41] | 320 / 679 / 13 |
+
+Để tham khảo: GemmaX2 gốc (2 tỉ tham số, chuyên dịch) đạt COMET 89,45 / 87,80, cao hơn cả hai.
+
+### Đánh đổi số bước, tốc độ và chất lượng
+
+Mỗi ô ghi en-vi / vi-en. Ngưỡng là xác suất tối thiểu để chốt một token; ngưỡng thấp thì chốt nhiều token mỗi bước.
+
+| Hệ | Token mỗi bước | Số bước mỗi câu | Latency mỗi câu (ms) | Nhanh hơn AR | COMET trên dev (200 câu) |
+|---|---:|---:|---:|---:|---:|
+| AR | 1,00 / 1,00 | 36,2 / 25,8 | 1.332 / 973 | 1,00× / 1,00× | 85,2 / 86,0 |
+| Diffusion, ngưỡng 0,9 | 1,02 / 1,02 | 34,3 / 24,8 | 1.414 / 954 | 0,95× / 0,97× | 78,4 / 84,7 |
+| Diffusion, ngưỡng 0,7 | 1,08 / 1,19 | 32,3 / 21,4 | 1.335 / 824 | 1,01× / 1,11× | 77,4 / 84,4 |
+| Diffusion, ngưỡng 0,5 | 1,25 / 1,48 | 27,6 / 17,3 | 1.134 / 669 | 1,19× / 1,38× | 74,6 / 82,5 |
+| Diffusion, ngưỡng 0,3 | 1,74 / 2,11 | 20,2 / 12,4 | 818 / 481 | 1,63× / 1,91× | 64,8 / 74,2 |
+| Diffusion, ngưỡng 0,0 | 5,05 / 4,88 | 8,4 / 6,8 | 347 / 261 | 3,79× / 3,48× | 42,2 / 54,9 |
+
+**Kết luận**
+- **Với dịch Anh–Việt, model diffusion này chưa có lợi.** Ở mức mặc định nó kém AR 7,1 COMET (en-vi) và 1,7 COMET (vi-en), mà latency xấp xỉ AR.
+- **Tăng tốc được nhưng chất lượng giảm nhanh.** Chốt cả 8 token một lần thì nhanh gấp 3,5–3,8 lần, nhưng bản dịch hỏng (COMET 42 / 55).
+- **Không phải lỗi cài đặt.** Trên ba prompt thử, cùng code sinh 2,1–2,9 token mỗi bước khi viết code và giải toán, 1,2 khi viết văn. Một câu có nhiều cách dịch đúng nên các vị trí cạnh nhau khó tự chốt độc lập; ép chốt sớm sinh ra lặp từ ("một một", "mưa mưa mưa"), lỗi quen thuộc của NAR.
+- en-vi thua nhiều hơn vi-en. Model diffusion gốc yếu tiếng Việt hơn hẳn bản AR (COMET 64,6 so với 82,7 trên dev), và fine-tune chỉ bù được một phần.
+
+### Cách làm và giới hạn
+
+- Dữ liệu: 10.000 cặp MTet lọc chặt và 2.685 cặp người dịch × 2 chiều, 1 epoch, LoRA rank 16, lr 1e-4, batch 16. Diffusion train 107 phút, AR 25 phút (mỗi mẫu diffusion phải tính hai mask bù nhau, kèm bản sạch).
+- Mốc được chọn theo COMET trung bình trên 200 câu dev mỗi chiều: AR bước 1.056, diffusion bước 1.584. Diffusion vẫn còn tăng chậm ở en-vi theo spBLEU, nên train lâu hơn có thể thu hẹp khoảng cách.
+- Latency đo batch 1 trên 30 câu, 3 vòng, xen kẽ các hệ trong cùng tiến trình. Hàm sinh của Fast-dLLM chỉ đúng với batch 1, nên chưa so được throughput; AR chạy batch lớn sẽ có lợi hơn nữa.
+- AR dùng `sdpa_eff` (xem E4), nếu không sẽ bị thiệt trên Windows. Chưa dùng bộ nhớ đệm khối con (`use_block_cache`) của Fast-dLLM.
+- Một seed cho mỗi model. NTREX-128 và WMT24++ đã dùng để train nên không được dùng để chấm.
+- `e5_train.py` thay flex attention và `torch.compile` của code gốc bằng SDPA với cùng mask; đã kiểm tra mask trùng khớp và kết quả ở chế độ train bằng chế độ sinh.
+
+### Chạy lại E5
+
+Cần `.venv-e4`, dữ liệu E2 (MTet và người dịch) và hai model (3,1GB mỗi model, Apache 2.0). Fast-dLLM kèm code Python riêng; tệp đã được đọc ở đúng revision dưới đây:
+
+```powershell
+.venv-btl/Scripts/hf.exe download Efficient-Large-Model/Fast_dLLM_v2_1.5B --revision 25093b6f63300adfd57f72145083c8a528fe4f16 --local-dir models/Fast_dLLM_v2_1.5B
+```
+
+```powershell
+.venv-btl/Scripts/hf.exe download Qwen/Qwen2.5-1.5B-Instruct --revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306 --local-dir models/Qwen2.5-1.5B-Instruct
+```
+
+Rồi `bash run_e5.sh` (Git Bash, khoảng 5 giờ). Số liệu: `results/e5_*`.
 
 ## Dữ liệu
 

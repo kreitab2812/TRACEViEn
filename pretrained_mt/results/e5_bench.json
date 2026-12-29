@@ -1,0 +1,167 @@
+{
+ "en-vi": {
+  "ar": {
+   "ms_moi_cau": 1331.8,
+   "ms_tung_vong": [
+    1314.3,
+    1352.0,
+    1331.8
+   ],
+   "steps_moi_cau": 36.2,
+   "token_moi_cau": 36.2,
+   "token_moi_buoc": 1.0,
+   "ms_moi_buoc": 36.81,
+   "nhanh_hon_ar": 1.0
+  },
+  "diffusion@0.9": {
+   "ms_moi_cau": 1414.5,
+   "ms_tung_vong": [
+    1538.0,
+    1414.5,
+    1396.4
+   ],
+   "steps_moi_cau": 34.33,
+   "token_moi_cau": 34.97,
+   "token_moi_buoc": 1.02,
+   "ms_moi_buoc": 42.22,
+   "nhanh_hon_ar": 0.954
+  },
+  "diffusion@0.7": {
+   "ms_moi_cau": 1334.7,
+   "ms_tung_vong": [
+    1551.5,
+    1334.7,
+    1291.8
+   ],
+   "steps_moi_cau": 32.33,
+   "token_moi_cau": 35.07,
+   "token_moi_buoc": 1.08,
+   "ms_moi_buoc": 43.07,
+   "nhanh_hon_ar": 1.013
+  },
+  "diffusion@0.5": {
+   "ms_moi_cau": 1134.1,
+   "ms_tung_vong": [
+    1151.5,
+    1134.1,
+    1104.5
+   ],
+   "steps_moi_cau": 27.57,
+   "token_moi_cau": 34.57,
+   "token_moi_buoc": 1.25,
+   "ms_moi_buoc": 40.99,
+   "nhanh_hon_ar": 1.192
+  },
+  "diffusion@0.3": {
+   "ms_moi_cau": 818.2,
+   "ms_tung_vong": [
+    799.3,
+    841.2,
+    818.2
+   ],
+   "steps_moi_cau": 20.23,
+   "token_moi_cau": 35.13,
+   "token_moi_buoc": 1.74,
+   "ms_moi_buoc": 40.51,
+   "nhanh_hon_ar": 1.628
+  },
+  "diffusion@0.0": {
+   "ms_moi_cau": 346.6,
+   "ms_tung_vong": [
+    346.6,
+    357.2,
+    344.3
+   ],
+   "steps_moi_cau": 8.43,
+   "token_moi_cau": 42.57,
+   "token_moi_buoc": 5.05,
+   "ms_moi_buoc": 41.42,
+   "nhanh_hon_ar": 3.792
+  }
+ },
+ "vi-en": {
+  "ar": {
+   "ms_moi_cau": 973.0,
+   "ms_tung_vong": [
+    973.7,
+    908.6,
+    973.0
+   ],
+   "steps_moi_cau": 25.83,
+   "token_moi_cau": 25.83,
+   "token_moi_buoc": 1.0,
+   "ms_moi_buoc": 36.84,
+   "nhanh_hon_ar": 1.0
+  },
+  "diffusion@0.9": {
+   "ms_moi_cau": 953.6,
+   "ms_tung_vong": [
+    953.6,
+    939.5,
+    1011.3
+   ],
+   "steps_moi_cau": 24.8,
+   "token_moi_cau": 25.27,
+   "token_moi_buoc": 1.02,
+   "ms_moi_buoc": 39.04,
+   "nhanh_hon_ar": 0.967
+  },
+  "diffusion@0.7": {
+   "ms_moi_cau": 824.4,
+   "ms_tung_vong": [
+    815.0,
+    824.4,
+    872.7
+   ],
+   "steps_moi_cau": 21.37,
+   "token_moi_cau": 25.37,
+   "token_moi_buoc": 1.19,
+   "ms_moi_buoc": 39.19,
+   "nhanh_hon_ar": 1.115
+  },
+  "diffusion@0.5": {
+   "ms_moi_cau": 669.2,
+   "ms_tung_vong": [
+    662.2,
+    669.2,
+    707.2
+   ],
+   "steps_moi_cau": 17.3,
+   "token_moi_cau": 25.53,
+   "token_moi_buoc": 1.48,
+   "ms_moi_buoc": 39.28,
+   "nhanh_hon_ar": 1.376
+  },
+  "diffusion@0.3": {
+   "ms_moi_cau": 481.1,
+   "ms_tung_vong": [
+    476.1,
+    481.1,
+    510.3
+   ],
+   "steps_moi_cau": 12.43,
+   "token_moi_cau": 26.23,
+   "token_moi_buoc": 2.11,
+   "ms_moi_buoc": 39.34,
+   "nhanh_hon_ar": 1.907
+  },
+  "diffusion@0.0": {
+   "ms_moi_cau": 260.7,
+   "ms_tung_vong": [
+    255.8,
+    260.7,
+    281.4
+   ],
+   "steps_moi_cau": 6.77,
+   "token_moi_cau": 33.03,
+   "token_moi_buoc": 4.88,
+   "ms_moi_buoc": 39.31,
+   "nhanh_hon_ar": 3.485
+  }
+ },
+ "cach_do": {
+  "cau": 30,
+  "vong": 3,
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU"
+ }
+}
