@@ -27,7 +27,10 @@ class Routing(unittest.TestCase):
                         src != dst
                         and (task == "sentence" or "en" not in (src, dst))
                         and (task != "gloss" or dst == "vi")
-                        and all(catalog[x][task] for x in (src, dst) if x in catalog)
+                        and (
+                            task == "sentence"
+                            or all(catalog[x][task] for x in (src, dst) if x in catalog)
+                        )
                     )
                     if supported:
                         self.assertEqual(
@@ -150,3 +153,151 @@ class Data(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             lookup("muong", reverse=True, task="gloss")
+
+
+class HybridPolicy(unittest.TestCase):
+    @patch("vienthenic.router.hints", return_value={"matched": 1, "examples": []})
+    def test_all_sentence_paths(self, _hints):
+        api = ViEnThenic()
+        api._backend = Mock()
+        api._backend.generate.return_value = "sample"
+        catalog = languages()
+        codes = ["en", "vi", *catalog]
+        unsupported = {k for k, v in catalog.items() if not v["sentence"]}
+        for experimental in (False, True):
+            counts = {"translated": 0, "review": 0, "suggestions": 0}
+            for src in codes:
+                for dst in codes:
+                    if src == dst:
+                        continue
+                    api._backend.reset_mock()
+                    r = api.translate("text", src, dst, zero_shot=experimental)
+                    counts[r["status"]] += 1
+                    if {src, dst} & unsupported:
+                        self.assertEqual(
+                            r["status"], "review" if experimental else "suggestions"
+                        )
+                        self.assertIsNone(r["output"])
+                        self.assertEqual(
+                            r["candidate"], "sample" if experimental else None
+                        )
+                        if src in unsupported:
+                            self.assertIsNone(r["pivot"])
+                            self.assertEqual(
+                                api._backend.generate.call_count, int(experimental)
+                            )
+                    else:
+                        self.assertEqual(r["status"], "translated")
+                        self.assertEqual(r["output"], "sample")
+            self.assertEqual(sum(counts.values()), 1332)
+            self.assertEqual(counts["translated"], 650)
+
+    def test_strict_opt_out(self):
+        api = ViEnThenic()
+        self.assertEqual(len(api.status()["dictionary_first"]), 11)
+        self.assertEqual(len(api.status()["sentence_trained"]), 24)
+        with self.assertRaises(ValueError):
+            api.plan("vi", "giay", hybrid=False)
+        with self.assertRaises(ValueError):
+            api.translate("a", "giay", "vi", task="word", zero_shot=True)
+        with self.assertRaises(ValueError):
+            api.translate("a", "giay", "vi", zero_shot="false")
+
+    def test_zero_shot_prefix(self):
+        meta = {"visits": {"vi-giay/word": 1, "vi-ede/sentence": 1}}
+        self.assertEqual(
+            prompt("abc", "vi", "giay", "zero_shot", meta), "vi to giay: abc"
+        )
+        for dst in ("ede", "xyz"):
+            with self.assertRaises(ValueError):
+                prompt("abc", "vi", dst, "zero_shot", meta)
+
+
+@unittest.skipUnless(installed(), "Cần git lfs pull để kiểm tra từ điển")
+class HybridData(unittest.TestCase):
+    def setUp(self):
+        self.api = ViEnThenic()
+
+    def test_both_directions_all_codes(self):
+        from vienthenic import DB
+        import sqlite3
+        from contextlib import closing
+
+        with (
+            closing(sqlite3.connect(DB.as_uri() + "?mode=ro", uri=True)) as db,
+            patch("vienthenic.runtime.load_engine") as load,
+        ):
+            for lang, count in languages().items():
+                a, b = db.execute(
+                    "SELECT source, vi FROM entry WHERE lang=? AND task=? ORDER BY length(source) DESC LIMIT 1",
+                    (lang, "word" if count["word"] else "sentence"),
+                ).fetchone()
+                for text, src, dst in [(a, lang, "vi"), (b, "vi", lang)]:
+                    with self.subTest(src=src, dst=dst):
+                        r = self.api.translate(text, src, dst)
+                        self.assertEqual(r["status"], "suggestions")
+                        self.assertIsNone(r["output"])
+                        self.assertTrue(
+                            r["hints"][0]["matched"] or r["hints"][0]["examples"]
+                        )
+            load.assert_not_called()
+
+    def test_longest_match(self):
+        r = self.api.translate("ROOML seuc banz laail, xyz!", "giay", "en")
+        h = r["hints"][0]
+        self.assertEqual(h["unknown"], ["xyz"])
+        self.assertEqual(h["coverage"], 0.8)
+        self.assertEqual(
+            h["segments"][0]["options"][0]["meaning"], "Tích tiểu thành đại"
+        )
+        self.assertIsNone(r["pivot"])
+        self.assertEqual(r["steps"], [])
+        self.assertEqual(
+            self.api.translate("zzzzqqq", "giay", "en")["status"], "review"
+        )
+        self.assertEqual(
+            self.api.translate("chủ nghĩa, xã hội", "vi", "giay")["hints"][0][
+                "matched"
+            ],
+            0,
+        )
+
+    def test_approved_pivot_only(self):
+        self.api._backend = Mock()
+        self.api._backend.generate.side_effect = ["bản nháp", "approved"]
+        r = self.api.translate("rooml", "giay", "en", zero_shot=True)
+        self.assertEqual(r["candidate"], "bản nháp")
+        self.assertEqual(r["status"], "review")
+        self.assertIsNone(r["output"])
+        self.assertIsNone(r["pivot"])
+        self.assertEqual(self.api._backend.generate.call_count, 1)
+        r = self.api.translate("rooml", "giay", "en", pivot="thu gom")
+        self.assertEqual(r["output"], "approved")
+        self.assertTrue(r["edited"])
+
+    def test_zero_shot_reject(self):
+        self.api._backend = Mock()
+        self.api._backend.generate.side_effect = ["lặp lặp lặp", "mất số"]
+        r = self.api.translate("rooml 5", "giay", "vi", zero_shot=True)
+        self.assertIsNone(r["candidate"])
+        self.assertIsNone(r["output"])
+        self.assertTrue(r["warnings"])
+        self.assertEqual(r["steps"][0]["attempts"], 2)
+
+    def test_into_dictionary_via_vi(self):
+        self.api._backend = Mock()
+        self.api._backend.generate.return_value = "chủ nghĩa xã hội"
+        for src in ("en", "muong"):
+            r = self.api.translate("example", src, "giay")
+            self.assertEqual(r["status"], "suggestions")
+            self.assertEqual(r["pivot"], "chủ nghĩa xã hội")
+            self.assertEqual(r["hints"][-1]["coverage"], 1.0)
+            self.assertEqual(len(r["steps"]), 1)
+            self.assertIsNone(r["output"])
+
+    def test_unavailable_during_generation(self):
+        self.api._backend = Mock()
+        self.api._backend.generate.side_effect = Unavailable("offline")
+        r = self.api.translate("nước", "vi", "muong")
+        self.assertEqual(r["status"], "suggestions")
+        self.assertIn("offline", r["warnings"])

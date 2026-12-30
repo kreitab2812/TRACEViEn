@@ -16,6 +16,12 @@ def gemmax_prompt(text, direction):
 
 
 def prompt(text, src, dst, task, meta):
+    if task == "zero_shot":
+        if not meta["visits"].get(f"{src}-{dst}/word") or meta["visits"].get(
+            f"{src}-{dst}/sentence"
+        ):
+            raise ValueError("Zero-shot chỉ dành cho chiều có từ và thiếu câu.")
+        return f"{src} to {dst}: {text}"
     if not meta["visits"].get(f"{src}-{dst}/{task}"):
         raise ValueError("Checkpoint chưa học chiều hoặc nhiệm vụ này.")
     tag = "" if task == "sentence" else task + " "
@@ -45,6 +51,9 @@ def status(enabled, external_bridge=False):
         external_bridge=external_bridge,
         models=available(),
         checkpoint=7500,
+        hybrid=True,
+        sentence_trained=[k for k, v in languages().items() if v["sentence"]],
+        dictionary_first=[k for k, v in languages().items() if not v["sentence"]],
         version="ViEnThenic",
         max_chars=1500,
     )

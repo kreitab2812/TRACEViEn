@@ -46,19 +46,37 @@ class ViEnThenic:
 
         return search(lang, text, reverse, task, offset)
 
-    def plan(self, src, dst, task="sentence"):
+    def plan(self, src, dst, task="sentence", *, hybrid=True):
         from .router import plan
         from .dictionary import languages
 
-        return plan(src, dst, task, languages())
+        return plan(src, dst, task, languages(), hybrid=hybrid)
 
-    def translate(self, text, src, dst, *, task="sentence", pivot=None):
+    def translate(
+        self,
+        text,
+        src,
+        dst,
+        *,
+        task="sentence",
+        pivot=None,
+        hybrid=True,
+        zero_shot=False,
+    ):
         from .router import translate
         from .dictionary import languages
 
         with self._lock:
             return translate(
-                dict(text=text, src=src, dst=dst, task=task, pivot=pivot),
+                dict(
+                    text=text,
+                    src=src,
+                    dst=dst,
+                    task=task,
+                    pivot=pivot,
+                    hybrid=hybrid,
+                    zero_shot=zero_shot,
+                ),
                 languages(),
                 self._backend,
             )

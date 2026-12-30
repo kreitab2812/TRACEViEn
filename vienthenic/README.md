@@ -8,7 +8,7 @@ Cài [Git LFS](https://git-lfs.com/) và Python 3.11. Dùng thư mục mới đ�
 
 ```sh
 git lfs install
-git clone --single-branch --branch vienthenic-integration https://github.com/kreitab2812/TRACEViEnThnic.git ViEnThenic
+git clone --single-branch --branch branch-ViEnthenic https://github.com/kreitab2812/TRACEViEnThnic.git ViEnThenic
 cd ViEnThenic
 git lfs pull
 git lfs fsck
@@ -42,7 +42,37 @@ print([x["meaning"] for x in page["items"] if x["rank"] == 0])  # co "nác"
 
 Tra cứu mặc định từ tiếng dân tộc về tiếng Việt. Đặt `reverse=True` cho chiều ngược lại. Mỗi trang tối đa 15 mục. Nếu `more` là true, lần kế tiếp dùng `offset=page["offset"] + page["page"]`. Mỗi mục có `id, task, term, meaning, dataset, license, rank`. Hạng 0 khớp toàn bộ, 1 khớp đầu chuỗi, 2 khớp chuỗi con. Mục `sentence` là ví dụ song ngữ.
 
-## 3. Bật dịch trên máy NVIDIA của bên tích hợp
+## 3. Xử lý câu cho 35 mã
+
+`plan` trả đường đi cho 1.332 cặp có hướng giữa 37 mã khác nhau, kể cả `vi` và `en`. Đường đi có thể cần người dùng duyệt. Ứng dụng chỉ nên hiển thị bản dịch hoàn chỉnh khi `status == "translated"`.
+
+| Trạng thái | Cách xử lý |
+|---|---|
+| `translated` | Dùng `output` và cho phép kiểm tra `pivot` nếu có. |
+| `suggestions` | Hiển thị `hints` của từng chặng cùng với `warnings`. Không ghép nghĩa các từ thành một câu dịch. |
+| `review` | Xem `warnings`, các gợi ý còn dùng được và bản nháp `candidate` nếu có. Chờ người dùng kiểm tra. |
+
+Ví dụ chạy được ngay khi có SQLite, không cần cài PyTorch.
+
+```python
+from vienthenic import ViEnThenic
+
+service = ViEnThenic()
+r = service.translate("Rooml seuc banz laail, xyz!", "giay", "vi")
+h = r["hints"][0]
+assert r["status"] == "suggestions" and r["output"] is None
+assert h["coverage"] == 0.8 and h["unknown"] == ["xyz"]
+print(h["segments"][0]["options"][0]["meaning"])  # Tích tiểu thành đại
+```
+
+- `status()["sentence_trained"]` liệt kê 24 mã có câu trong train. Khi bật GPU, hệ thống gọi ByT5 và gửi kèm bằng chứng từ điển. Khi chưa bật GPU, chặng Việt ↔ dân tộc vẫn có thể trả gợi ý. Chặng Anh ↔ Việt cần GemmaX2 hoặc hàm dịch của ứng dụng.
+- `status()["dictionary_first"]` liệt kê 11 mã thiếu câu gồm `choro, chut, giay, gie_trieng, hmong_do, khang, ma, ma_lieng, san_chay, thai_trang, tho`. Mặc định chặng này dừng ở từ điển. Nếu đi từ tiếng Anh, dịch sang tiếng Việt trước rồi tra tiếng Việt. Nếu đi vào tiếng Anh, cần duyệt và truyền lại `pivot` tiếng Việt trước khi gọi GemmaX2.
+- `hints` có một phần tử cho mỗi chặng đã tra. `examples` chứa câu khớp toàn bộ trong tập train. Với từ và cụm, hệ thống duyệt từ trái sang phải, chọn đoạn dài nhất khớp từ điển và trả tối đa 5 nghĩa khác nhau. `start` và `end` là chỉ số Python trên chuỗi NFC đã chuẩn hóa `h["text"]`, không gồm vị trí kết thúc. Không đảo ngược mục giải nghĩa.
+- `coverage = matched / total` là tỉ lệ đơn vị văn bản khớp từ hoặc cụm, chưa tính câu ví dụ. Dấu câu không tính vào mẫu số. Chữ viết không phân tách bằng khoảng trắng có thể bị tách chưa tốt. Tỉ lệ này không đo độ chính xác bản dịch.
+- `zero_shot=True` chỉ bật khi gọi `translate` trên máy đã cấu hình GPU. Với 11 mã thiếu câu, ByT5 thử sinh bản nháp nếu đã học từ theo chiều đó. Dù qua kiểm tra, bản nháp chỉ nằm ở `candidate`, trạng thái vẫn là `review`, `output` vẫn là `None`. Không tự động dùng bản nháp làm câu trung gian. Ví dụ sau khi người dùng duyệt tiếng Việt, gọi lại `service.translate(text, "giay", "en", pivot=approved_vi)`.
+- Muốn dùng chính sách cũ, truyền `hybrid=False` cho cả `plan` và `translate`. Các tác vụ `word`, `phrase`, `gloss` vẫn kiểm tra dữ liệu huấn luyện như trước.
+
+## 4. Bật dịch trên máy NVIDIA của bên tích hợp
 
 Dùng môi trường Python riêng. [requirements-gpu.txt](requirements-gpu.txt) theo phiên bản CUDA 12.8 của dự án. Nếu máy đã có PyTorch CUDA tương thích, giữ bản đang dùng và cài các thư viện còn lại.
 
@@ -91,7 +121,7 @@ def translate_for_app(service, text, src, dst, pivot=None):
 
 ## Phạm vi chất lượng
 
-35 mã đều tra cứu được. Có dữ liệu câu cho 24 mã, từ cho 33, cụm từ cho 26 và giải nghĩa cho 19. Dùng `plan(src, dst, task)` để kiểm tra từng yêu cầu. Tiếng Anh chỉ nhận `sentence`. `gloss` chỉ đi vào tiếng Việt. Đường nối hai ngôn ngữ dân tộc đòi hỏi cả hai có cùng tác vụ. Nên ưu tiên tra cứu khi số mẫu ít.
+35 mã đều tra cứu được. Có dữ liệu câu cho 24 mã, từ cho 33, cụm từ cho 26 và giải nghĩa cho 19. Dùng `plan(src, dst, task)` để kiểm tra từng yêu cầu. Tiếng Anh chỉ nhận `sentence`. `gloss` chỉ đi vào tiếng Việt. Với từ và cụm từ, cả hai mã phải có dữ liệu cùng tác vụ. Nên ưu tiên tra cứu khi số mẫu ít.
 
 Từ điển có 63.028 cặp câu, 35.218 mục từ, 9.461 cụm từ và 171 mục giải nghĩa. Mường có 957 cặp, trong đó 38 cặp câu. Tập này không gồm validation, test v3 hay các câu dịch ngược bổ sung.
 
