@@ -1,4 +1,10 @@
-# Dịch máy Anh–Việt với model có sẵn (GemmaX2, Hunyuan-MT)
+# ViEnThenic · Dịch Anh, Việt và các ngôn ngữ dân tộc
+
+**[Hướng dẫn tích hợp trên máy của nhóm](vienthenic/README.md)** · [Trọng số ByT5-small bước 7.500](models/ViEnThenic-ByT5-small/) · [Từ điển SQLite](data/vienthenic.sqlite3) · [Tập train v3](data/raw/trace_ethnic_v3/v3_train.parquet) · [Nguồn và điều kiện sử dụng](vienthenic/sources/README.md)
+
+Dùng Git LFS để lấy trọng số và từ điển. Từ gốc repo, chạy `git lfs pull` rồi `python -m vienthenic.assets --verify`. Module Python hỗ trợ tra cứu 35 mã, kết nối GemmaX2 của ứng dụng và định tuyến qua tiếng Việt. Có dữ liệu dịch câu cho 24 mã. Phần E1–E5 và demo bên dưới được giữ độc lập.
+
+## Dịch máy Anh–Việt với GemmaX2 và Hunyuan-MT
 
 Phần dùng chung và E1–E5 trong roadmap. Chạy mọi lệnh từ thư mục gốc của project.
 

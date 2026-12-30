@@ -2,6 +2,8 @@
 .venv-e4/
 .cache/
 models/
+Archive/
+data/vienthenic.sqlite3*
 data/raw/
 data/*.jsonl
 outputs/
@@ -23,3 +25,5 @@ results/*
 runs/
 .ruff_cache/
 __pycache__/
+.DS_Store
+.ipynb_checkpoints/

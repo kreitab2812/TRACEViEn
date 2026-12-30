@@ -1,0 +1,54 @@
+{
+  "repo": "xiaomi-research/GemmaX2-28-2B-v0.1",
+  "revision": "8bee69b37f5d1ce8620598c230539c83ef0ddf73",
+  "files": {
+    "LICENSE": {
+      "size": 103,
+      "git_blob": "7753b441a1a462317f9643493a45e8633158bb75"
+    },
+    "NOTICE": {
+      "size": 247,
+      "git_blob": "59f82071d60535fddd68c2124a789cbac9e87f23"
+    },
+    "README.md": {
+      "size": 2968,
+      "git_blob": "575ea38403d8986019bea2381cd3c91252e5b20e"
+    },
+    "config.json": {
+      "size": 932,
+      "git_blob": "53ce27fe2acf771ddbab1212da049b9e0809d922"
+    },
+    "generation_config.json": {
+      "size": 193,
+      "git_blob": "473344c55828727e14e39b9030c74d7a91cddfdf"
+    },
+    "model-00001-of-00002.safetensors": {
+      "size": 4988025760,
+      "sha256": "e04340b0b319598e5ddd0cc37dadd0b36907c1590deeb7639c6f547ae867ef34"
+    },
+    "model-00002-of-00002.safetensors": {
+      "size": 1420339880,
+      "sha256": "2a476aa6f3d2b31d41c6e0fc4a8dc4e9225e1d938b5ff7aa90a6d2ce51f900d9"
+    },
+    "model.safetensors.index.json": {
+      "size": 24281,
+      "git_blob": "4f6d6323c5015892eb4c06c47ab54ebf327ad55f"
+    },
+    "special_tokens_map.json": {
+      "size": 555,
+      "git_blob": "f6119589e367b2de0fc8cbd2f1217667532e3174"
+    },
+    "tokenizer.json": {
+      "size": 34362873,
+      "sha256": "5f7eee611703c5ce5d1eee32d9cdcfe465647b8aff0c1dfb3bed7ad7dbb05060"
+    },
+    "tokenizer.model": {
+      "size": 4241003,
+      "sha256": "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2"
+    },
+    "tokenizer_config.json": {
+      "size": 46737,
+      "git_blob": "11bdf6a750064efb7c7f46ebf653407208b26125"
+    }
+  }
+}

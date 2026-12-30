@@ -1,0 +1,247 @@
+{
+  "bahnar": {
+    "name": "Ba Na",
+    "sentence": 35865,
+    "word": 26516,
+    "phrase": 7874,
+    "gloss": 0
+  },
+  "bru": {
+    "name": "Bru - Vân Kiều",
+    "sentence": 1,
+    "word": 176,
+    "phrase": 12,
+    "gloss": 9
+  },
+  "cham_latin": {
+    "name": "Chăm Đông / Eastern Cham (Latin)",
+    "sentence": 11,
+    "word": 105,
+    "phrase": 6,
+    "gloss": 2
+  },
+  "cham_tay": {
+    "name": "Chăm Tây / Western Cham (Latin)",
+    "sentence": 2,
+    "word": 305,
+    "phrase": 4,
+    "gloss": 2
+  },
+  "choro": {
+    "name": "Chơ Ro",
+    "sentence": 0,
+    "word": 270,
+    "phrase": 2,
+    "gloss": 5
+  },
+  "churu": {
+    "name": "Chu Ru",
+    "sentence": 3,
+    "word": 230,
+    "phrase": 1,
+    "gloss": 8
+  },
+  "chut": {
+    "name": "Chứt (Sách)",
+    "sentence": 0,
+    "word": 41,
+    "phrase": 0,
+    "gloss": 0
+  },
+  "co": {
+    "name": "Co / Cor",
+    "sentence": 3,
+    "word": 50,
+    "phrase": 1,
+    "gloss": 0
+  },
+  "cotu": {
+    "name": "Cơ Tu",
+    "sentence": 5,
+    "word": 78,
+    "phrase": 7,
+    "gloss": 0
+  },
+  "ede": {
+    "name": "Ê-đê / Rhade",
+    "sentence": 9394,
+    "word": 3705,
+    "phrase": 877,
+    "gloss": 0
+  },
+  "giarai": {
+    "name": "Gia Rai / Jarai",
+    "sentence": 35,
+    "word": 393,
+    "phrase": 48,
+    "gloss": 8
+  },
+  "giay": {
+    "name": "Giáy / Bố Y",
+    "sentence": 0,
+    "word": 211,
+    "phrase": 11,
+    "gloss": 5
+  },
+  "gie_trieng": {
+    "name": "Giẻ Triêng",
+    "sentence": 0,
+    "word": 66,
+    "phrase": 0,
+    "gloss": 0
+  },
+  "hanhi": {
+    "name": "Hà Nhì",
+    "sentence": 4,
+    "word": 135,
+    "phrase": 4,
+    "gloss": 4
+  },
+  "hmong": {
+    "name": "H'Mông (Hmong Njua, UDHR)",
+    "sentence": 55,
+    "word": 0,
+    "phrase": 0,
+    "gloss": 0
+  },
+  "hmong_do": {
+    "name": "Mông Đơ / Hmong Đơ",
+    "sentence": 0,
+    "word": 50,
+    "phrase": 1,
+    "gloss": 0
+  },
+  "hre": {
+    "name": "Hrê",
+    "sentence": 10117,
+    "word": 73,
+    "phrase": 26,
+    "gloss": 0
+  },
+  "khang": {
+    "name": "Kháng",
+    "sentence": 0,
+    "word": 86,
+    "phrase": 0,
+    "gloss": 1
+  },
+  "khmer": {
+    "name": "Khmer (Khmer script)",
+    "sentence": 6,
+    "word": 347,
+    "phrase": 34,
+    "gloss": 43
+  },
+  "kho": {
+    "name": "K’Ho",
+    "sentence": 6887,
+    "word": 0,
+    "phrase": 364,
+    "gloss": 0
+  },
+  "ma": {
+    "name": "Mạ",
+    "sentence": 0,
+    "word": 49,
+    "phrase": 0,
+    "gloss": 0
+  },
+  "ma_lieng": {
+    "name": "Mã Liềng (Chứt)",
+    "sentence": 0,
+    "word": 48,
+    "phrase": 0,
+    "gloss": 0
+  },
+  "muong": {
+    "name": "Mường",
+    "sentence": 38,
+    "word": 810,
+    "phrase": 69,
+    "gloss": 40
+  },
+  "nguon": {
+    "name": "Nguồn",
+    "sentence": 1,
+    "word": 64,
+    "phrase": 0,
+    "gloss": 0
+  },
+  "nung": {
+    "name": "Nùng",
+    "sentence": 4,
+    "word": 431,
+    "phrase": 7,
+    "gloss": 8
+  },
+  "o_du": {
+    "name": "Ơ Đu",
+    "sentence": 1,
+    "word": 38,
+    "phrase": 2,
+    "gloss": 0
+  },
+  "ro_mam": {
+    "name": "Rơ Măm",
+    "sentence": 1,
+    "word": 26,
+    "phrase": 1,
+    "gloss": 13
+  },
+  "san_chay": {
+    "name": "Sán Chay / Cao Lan",
+    "sentence": 0,
+    "word": 50,
+    "phrase": 0,
+    "gloss": 0
+  },
+  "taoi": {
+    "name": "Tà Ôi",
+    "sentence": 10,
+    "word": 48,
+    "phrase": 6,
+    "gloss": 6
+  },
+  "thai_den": {
+    "name": "Thái Đen (Tai Viet script)",
+    "sentence": 36,
+    "word": 143,
+    "phrase": 7,
+    "gloss": 9
+  },
+  "thai_trang": {
+    "name": "Thái Trắng (Tai Viet script)",
+    "sentence": 0,
+    "word": 39,
+    "phrase": 2,
+    "gloss": 4
+  },
+  "thai_yo": {
+    "name": "Thái Yo (Quỳ Châu, Nghệ An)",
+    "sentence": 375,
+    "word": 1,
+    "phrase": 26,
+    "gloss": 0
+  },
+  "tho": {
+    "name": "Thổ",
+    "sentence": 0,
+    "word": 58,
+    "phrase": 0,
+    "gloss": 1
+  },
+  "xodang": {
+    "name": "Xơ Đăng",
+    "sentence": 169,
+    "word": 527,
+    "phrase": 68,
+    "gloss": 2
+  },
+  "xtieng": {
+    "name": "Xtiêng",
+    "sentence": 5,
+    "word": 49,
+    "phrase": 1,
+    "gloss": 1
+  }
+}
