@@ -6,4 +6,5 @@ models/ViEnThenic-ByT5-small/*.json -text
 
 data/raw/trace_ethnic_v3/*.parquet -text
 data/raw/trace_ethnic_v3/trace_v3.json -text
-notebooks/t4/TRACE_v3_T4_FINAL.ipynb text eol=lf
+notebooks/t4/vienthenic-v3-byt5-small-t4.ipynb text eol=lf
+data/kaggle/*.zip -text

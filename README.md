@@ -1,6 +1,6 @@
 # ViEnThenic · Dịch đa ngôn ngữ qua tiếng Việt
 
-[Hướng dẫn tích hợp](vienthenic/README.md) · [Dataset v3](data/raw/trace_ethnic_v3/) · [Notebook T4 Final](notebooks/t4/TRACE_v3_T4_FINAL.ipynb) · [Checkpoint 7.500](models/ViEnThenic-ByT5-small/) · [Nguồn và điều kiện sử dụng](vienthenic/sources/README.md)
+[Hướng dẫn tích hợp](vienthenic/README.md) · [Dataset v3](data/raw/trace_ethnic_v3/) · [Input Kaggle](data/kaggle/vienthenic-v3-kaggle-input.zip) · [Notebook T4](notebooks/t4/vienthenic-v3-byt5-small-t4.ipynb) · [Checkpoint 7.500](models/ViEnThenic-ByT5-small/) · [Nguồn và điều kiện sử dụng](vienthenic/sources/README.md)
 
 ViEnThenic là dự án môn Xử lý ngôn ngữ tự nhiên về dịch giữa tiếng Anh, tiếng Việt và **35 mã ngôn ngữ dân tộc**. Hệ thống dùng tiếng Việt làm ngôn ngữ trung gian và trả kèm bằng chứng từ điển để người dùng kiểm tra bản dịch.
 
@@ -11,7 +11,7 @@ ViEnThenic là dự án môn Xử lý ngôn ngữ tự nhiên về dịch giữa
 | Tra cứu dữ liệu và tích hợp vào ứng dụng | [Cài đặt và kiểm tra](#1-cài-đặt-và-kiểm-tra) |
 | Chọn đường dịch và xử lý kết quả | [Kiến trúc và API](#2-kiến-trúc-và-api) |
 | Phân tích, lọc hoặc chia tập dữ liệu | [Dataset v3](#3-dataset-v3) |
-| Tái lập phiên huấn luyện | [Notebook Final trên Kaggle](#4-notebook-final-trên-kaggle) |
+| Tái lập phiên huấn luyện | [Huấn luyện trên Kaggle](#4-huấn-luyện-trên-kaggle) |
 | Đọc điểm số và hạn chế | [Kết quả và giới hạn](#5-kết-quả-và-giới-hạn) |
 
 ## 1. Cài đặt và kiểm tra
@@ -114,16 +114,33 @@ print(rows.group_by("v3_role").aggregate([("id", "count")]))
 print(rows.group_by("language").aggregate([("id", "count")]))
 ```
 
-## 4. Notebook Final trên Kaggle
+## 4. Huấn luyện trên Kaggle
 
-[TRACE_v3_T4_FINAL.ipynb](notebooks/t4/TRACE_v3_T4_FINAL.ipynb) là notebook gốc của phiên T4 Final R2. Chỉ cần thực hiện phần này khi muốn huấn luyện lại. Nếu tích hợp checkpoint có sẵn, dùng mục 1 và 2.
+Để huấn luyện lại ByT5-small, dùng hai tệp sau từ cùng một bản clone của nhánh `branch-ViEnthenic`. Nếu chỉ cần chạy checkpoint 7.500, xem mục 1 và 2.
 
-**Đầu vào bắt buộc** · Notebook kiểm tra SHA-256 của cả manifest v2 và v3. Bảy tệp v3 trên GitHub đủ để phân tích dữ liệu nhưng chưa đủ để chạy nguyên notebook. Nhóm giữ gói `TRACE_T4_v3_PRIVATE.zip` ở máy local trong `Archive/outputs/t4/`. Gói này chứa cả `trace_v2.json`, `trace_v2_train.parquet`, `trace_v2_validation.parquet` và `trace_v2_test.parquet`. Nếu chỉ có bản clone, cần lấy gói đầu vào từ nhóm theo quyền sử dụng. Không đổi tên bảng tổng thành tệp train hoặc bỏ kiểm tra hash.
+| Tệp | Thao tác trên Kaggle |
+|---|---|
+| [vienthenic-v3-kaggle-input.zip](data/kaggle/vienthenic-v3-kaggle-input.zip) | Tạo **Dataset** riêng tư, tải nguyên tệp ZIP lên |
+| [vienthenic-v3-byt5-small-t4.ipynb](notebooks/t4/vienthenic-v3-byt5-small-t4.ipynb) | Tạo **Notebook**, chọn **Import Notebook** và nhập tệp này |
 
-1. Dùng gói đầu vào đúng phiên bản để tạo một Kaggle Dataset riêng tư. Giữ cấu trúc `development/` và `reserved_test/`. Chỉ gắn một bản dữ liệu vào notebook.
-2. Import notebook, chọn **GPU T4 ×2** và bật Internet để lấy mô hình nền. Kiểm tra hạn mức. Ngân sách mềm mặc định là 680 phút.
-3. Dùng **Save Version → Save & Run All**. Notebook tự kiểm tra dữ liệu, chạy thử 3 bước, huấn luyện, chọn ứng viên trên validation, rồi mở tập test sau khi khóa lựa chọn.
+Gói ZIP chứa đầy đủ dữ liệu đầu vào của phiên B6, bao gồm baseline v2 để đối chiếu và đánh giá lõi. Notebook vẫn cần Internet để lấy thư viện và mô hình nền. Hai tệp này được lưu trực tiếp trong Git. Khi chỉ cần huấn luyện, có thể bỏ qua tải trọng số và SQLite bằng lệnh sau trên Bash.
+
+```sh
+GIT_LFS_SKIP_SMUDGE=1 git clone --single-branch --branch branch-ViEnthenic https://github.com/kreitab2812/TRACEViEnThnic.git ViEnThenic
+cd ViEnThenic
+python -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('data/kaggle/vienthenic-v3-kaggle-input.zip').read_bytes()).hexdigest())"
+```
+
+SHA-256 của ZIP gốc là `6f685c67229ad85b0d7b69f8eb3120164055f371e17caa0866808310e28a8fb5`. Để dùng chức năng dịch cục bộ sau này, chạy `git lfs pull` rồi làm theo mục 1.
+
+### Chuẩn bị đầu vào và chạy
+
+1. Gắn **một** Dataset qua **Add Input**. Notebook nhận ZIP tên mới, tên cũ `TRACE_T4_v3_PRIVATE.zip` hoặc bộ dữ liệu đã giải nén. Nếu đã có Dataset cũ đúng phiên bản, có thể dùng lại. Không gắn thêm các tệp Parquet rời từ thư mục `data/raw/`.
+2. Chọn **GPU T4 ×2** và bật Internet. Kiểm tra hạn mức phiên trước khi chạy. Ngân sách mềm mặc định là 680 phút.
+3. Chọn **Save Version → Save & Run All**. Notebook kiểm tra manifest và SHA-256, chạy thử 3 bước, huấn luyện rồi chọn ứng viên bằng validation. Thư mục `development/` chứa 7 tệp. Hai bảng trong `reserved_test/` chỉ được đưa vào thư mục làm việc sau khi khóa lựa chọn.
 4. Kiểm tra `STATUS.json`. Nếu trạng thái là `PAUSED`, giữ toàn bộ Output, gắn đúng một Output cũ cùng dữ liệu gốc rồi chạy lại với cùng cấu hình. Khi `COMPLETE`, đối chiếu `decision_t4.json`, `final_t4.json` và `TRACE_B6_candidate.zip`.
+
+Giữ nguyên các tên tệp nội bộ, bao gồm `trace_v2.json` và `trace_v3.json`, để đối chiếu với phiên T4 Final R2. Xem `SOURCES.md` và `licenses/` trong ZIP trước khi sử dụng hoặc chia sẻ dữ liệu.
 
 | Tham số | Cấu hình của phiên B6 |
 |---|---|
@@ -157,9 +174,9 @@ Bảng tổng gồm 36.511 dòng LacViet-MT, 10.027 dòng ViKhoMT và 360.686 d�
 |---|---|
 | [vienthenic/](vienthenic/) | API Python, bộ định tuyến, từ điển, mã tải và kiểm tra mô hình |
 | [models/](models/) | Trọng số, tokenizer, cấu hình và lịch sử lấy mẫu của checkpoint |
-| [data/](data/) | Dataset v3 và [từ điển SQLite](data/vienthenic.sqlite3) |
+| [data/](data/) | Dataset v3, [Input Kaggle](data/kaggle/vienthenic-v3-kaggle-input.zip) và [từ điển SQLite](data/vienthenic.sqlite3) |
 | [notebooks/t4/](notebooks/t4/) | Notebook huấn luyện và đánh giá cuối |
 | [tests/](tests/) | Kiểm thử logic, dữ liệu và định tuyến bằng hàm giả lập |
 | [experiments/en_vi/](experiments/en_vi/) | Các thực nghiệm Anh–Việt E1–E5 và demo cũ. Chuyển vào thư mục này trước khi chạy các lệnh cũ |
 
-`Archive/` chỉ lưu ở máy nhóm. Các tệp cục bộ trong đó không cần cho việc sử dụng API và checkpoint đã công bố.
+`Archive/` chỉ lưu ở máy nhóm. Bản clone đã có dữ liệu cần thiết cho cả tích hợp và huấn luyện lại trên Kaggle.
