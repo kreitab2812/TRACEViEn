@@ -3,3 +3,7 @@
 models/ViEnThenic-ByT5-small/model.safetensors filter=lfs diff=lfs merge=lfs -text
 data/vienthenic.sqlite3 filter=lfs diff=lfs merge=lfs -text
 models/ViEnThenic-ByT5-small/*.json -text
+
+data/raw/trace_ethnic_v3/*.parquet -text
+data/raw/trace_ethnic_v3/trace_v3.json -text
+notebooks/t4/TRACE_v3_T4_FINAL.ipynb text eol=lf

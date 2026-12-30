@@ -1,0 +1,468 @@
+{
+  "version": "trace-v3-35",
+  "v1": "b7918c4cbe09663ac4578233a3da1ee4dfa469a4df2ebd962c0620f8e23dce0e",
+  "v2": {
+    "test": {
+      "file": "trace_v2_test.parquet",
+      "sha256": "a9a37e71664b87ff9c83c657212f819ae1fa88736142748a23bdf3b03560d32d",
+      "rows": 5258
+    },
+    "validation": {
+      "file": "trace_v2_validation.parquet",
+      "sha256": "fff564cd8e88d7f45e2808db4b0b39d3f878333c4b07f59b17e971bf195d2568",
+      "rows": 5056
+    },
+    "train": {
+      "file": "trace_v2_train.parquet",
+      "sha256": "e412ff0d4b6798348e81320f43f63bac1a06aff50524ee8696edb9905f6d62e1",
+      "rows": 62263
+    },
+    "quarantine": {
+      "file": "trace_v2_quarantine.parquet",
+      "sha256": "802e6cc6b95026ede815521ba6c625f971ab4aa21b31365374dfdc8934d71655",
+      "rows": 2819
+    }
+  },
+  "files": {
+    "train": {
+      "file": "v3_train.parquet",
+      "sha256": "faf1bc63b558b5426bf571156e0aa20303efacb4bf5106c63e274b1da8519035",
+      "rows": 107878
+    },
+    "synthetic": {
+      "file": "v3_synthetic.parquet",
+      "sha256": "6b91fc2de00af0998232621d78223103f2b20d4531909b11c2cc722475d4a6f4",
+      "rows": 261622
+    },
+    "extra_validation": {
+      "file": "v3_extra_validation.parquet",
+      "sha256": "e9f82a5b1f6b594fd0d8e946956e57b0e9aee92df35cedb3ba78d980d712fbf9",
+      "rows": 1283
+    },
+    "extra_test": {
+      "file": "v3_extra_test.parquet",
+      "sha256": "18954a806602c6f99631dd2c8175c315357af8e4a724dbdccef6ba947edcd167",
+      "rows": 1121
+    },
+    "index": {
+      "file": "v3_index.parquet",
+      "sha256": "84a9f3d67c0444ef1862ed46d03272335597b06801ffb2c8806e203ebcf1000f",
+      "rows": 407224
+    }
+  },
+  "names": {
+    "ede": "Ê-đê / Rhade",
+    "hre": "Hrê",
+    "muong": "Mường",
+    "xodang": "Xơ Đăng",
+    "giarai": "Gia Rai / Jarai",
+    "khmer": "Khmer (Khmer script)",
+    "nung": "Nùng",
+    "thai_yo": "Thái Yo (Quỳ Châu, Nghệ An)",
+    "cham_tay": "Chăm Tây / Western Cham (Latin)",
+    "cham_latin": "Chăm Đông / Eastern Cham (Latin)",
+    "choro": "Chơ Ro",
+    "churu": "Chu Ru",
+    "giay": "Giáy / Bố Y",
+    "bru": "Bru - Vân Kiều",
+    "thai_den": "Thái Đen (Tai Viet script)",
+    "hanhi": "Hà Nhì",
+    "tho": "Thổ",
+    "cotu": "Cơ Tu",
+    "khang": "Kháng",
+    "taoi": "Tà Ôi",
+    "gie_trieng": "Giẻ Triêng",
+    "nguon": "Nguồn",
+    "hmong": "H'Mông (Hmong Njua, UDHR)",
+    "hmong_do": "Mông Đơ / Hmong Đơ",
+    "xtieng": "Xtiêng",
+    "co": "Co / Cor",
+    "thai_trang": "Thái Trắng (Tai Viet script)",
+    "san_chay": "Sán Chay / Cao Lan",
+    "ma": "Mạ",
+    "ma_lieng": "Mã Liềng (Chứt)",
+    "ro_mam": "Rơ Măm",
+    "chut": "Chứt (Sách)",
+    "o_du": "Ơ Đu",
+    "kho": "K’Ho",
+    "bahnar": "Ba Na"
+  },
+  "resplit": [
+    "bru",
+    "cham_latin",
+    "cham_tay",
+    "choro",
+    "churu",
+    "chut",
+    "co",
+    "cotu",
+    "giay",
+    "gie_trieng",
+    "hanhi",
+    "hmong",
+    "hmong_do",
+    "khang",
+    "ma",
+    "ma_lieng",
+    "nguon",
+    "o_du",
+    "ro_mam",
+    "san_chay",
+    "taoi",
+    "thai_den",
+    "thai_trang",
+    "thai_yo",
+    "tho",
+    "xtieng"
+  ],
+  "stats": {
+    "bahnar": {
+      "all": 360686,
+      "test": 1905,
+      "review": 24317,
+      "extra_test": 70,
+      "validation": 2024,
+      "extra_validation": 493,
+      "train": 70255,
+      "train_sentence": 35865,
+      "train_phrase": 7874,
+      "restored_vi": 7101,
+      "train_word": 26516,
+      "synthetic": 261622
+    },
+    "bru": {
+      "all": 220,
+      "train": 198,
+      "train_word": 176,
+      "extra_test": 22,
+      "train_phrase": 12,
+      "train_gloss": 9,
+      "train_sentence": 1
+    },
+    "cham_latin": {
+      "all": 138,
+      "train": 124,
+      "train_word": 105,
+      "extra_test": 14,
+      "train_sentence": 11,
+      "train_phrase": 6,
+      "train_gloss": 2
+    },
+    "cham_tay": {
+      "all": 348,
+      "train": 313,
+      "train_word": 305,
+      "train_phrase": 4,
+      "extra_test": 35,
+      "train_gloss": 2,
+      "train_sentence": 2
+    },
+    "choro": {
+      "all": 308,
+      "train": 277,
+      "train_word": 270,
+      "extra_test": 31,
+      "train_gloss": 5,
+      "train_phrase": 2
+    },
+    "churu": {
+      "all": 269,
+      "train": 242,
+      "train_word": 230,
+      "extra_test": 27,
+      "train_phrase": 1,
+      "train_sentence": 3,
+      "train_gloss": 8
+    },
+    "chut": {
+      "all": 45,
+      "train": 41,
+      "train_word": 41,
+      "extra_test": 4
+    },
+    "co": {
+      "all": 60,
+      "train": 54,
+      "train_word": 50,
+      "extra_test": 6,
+      "train_phrase": 1,
+      "train_sentence": 3
+    },
+    "cotu": {
+      "all": 100,
+      "train": 90,
+      "train_phrase": 7,
+      "train_word": 78,
+      "extra_test": 10,
+      "train_sentence": 5
+    },
+    "ede": {
+      "all": 15926,
+      "test": 643,
+      "extra_test": 329,
+      "extra_validation": 294,
+      "validation": 638,
+      "review": 46,
+      "train": 13976,
+      "train_sentence": 9394,
+      "train_word": 3705,
+      "train_phrase": 877,
+      "restored_vi": 649
+    },
+    "giarai": {
+      "all": 581,
+      "extra_test": 49,
+      "extra_validation": 48,
+      "train": 484,
+      "train_word": 393,
+      "train_sentence": 35,
+      "restored_vi": 195,
+      "train_phrase": 48,
+      "train_gloss": 8
+    },
+    "giay": {
+      "all": 252,
+      "train": 227,
+      "train_word": 211,
+      "extra_test": 25,
+      "train_phrase": 11,
+      "train_gloss": 5
+    },
+    "gie_trieng": {
+      "all": 73,
+      "train": 66,
+      "train_word": 66,
+      "extra_test": 7
+    },
+    "hanhi": {
+      "all": 163,
+      "train": 147,
+      "train_word": 135,
+      "train_sentence": 4,
+      "train_gloss": 4,
+      "extra_test": 16,
+      "train_phrase": 4
+    },
+    "hmong": {
+      "all": 63,
+      "train": 55,
+      "train_sentence": 55,
+      "extra_test": 6,
+      "review": 2
+    },
+    "hmong_do": {
+      "all": 57,
+      "extra_test": 6,
+      "train": 51,
+      "train_word": 50,
+      "train_phrase": 1
+    },
+    "hre": {
+      "all": 13402,
+      "test": 1688,
+      "extra_test": 11,
+      "validation": 1392,
+      "extra_validation": 34,
+      "train": 10216,
+      "train_sentence": 10117,
+      "review": 61,
+      "train_phrase": 26,
+      "train_word": 73,
+      "restored_vi": 34
+    },
+    "khang": {
+      "all": 97,
+      "train": 87,
+      "train_word": 86,
+      "train_gloss": 1,
+      "extra_test": 10
+    },
+    "khmer": {
+      "all": 539,
+      "extra_test": 47,
+      "review": 11,
+      "extra_validation": 51,
+      "train": 430,
+      "train_sentence": 6,
+      "train_word": 347,
+      "restored_vi": 130,
+      "train_gloss": 43,
+      "train_phrase": 34
+    },
+    "kho": {
+      "all": 10027,
+      "test": 1022,
+      "extra_test": 53,
+      "validation": 1002,
+      "review": 552,
+      "extra_validation": 147,
+      "train": 7251,
+      "train_sentence": 6887,
+      "train_phrase": 364,
+      "restored_vi": 14
+    },
+    "ma": {
+      "all": 55,
+      "extra_test": 6,
+      "train": 49,
+      "train_word": 49
+    },
+    "ma_lieng": {
+      "all": 53,
+      "train": 48,
+      "train_word": 48,
+      "extra_test": 5
+    },
+    "muong": {
+      "all": 1142,
+      "extra_test": 93,
+      "extra_validation": 92,
+      "train": 957,
+      "train_word": 810,
+      "restored_vi": 203,
+      "train_phrase": 69,
+      "train_gloss": 40,
+      "train_sentence": 38
+    },
+    "nguon": {
+      "all": 72,
+      "train": 65,
+      "train_word": 64,
+      "extra_test": 7,
+      "train_sentence": 1
+    },
+    "nung": {
+      "all": 538,
+      "extra_test": 44,
+      "extra_validation": 44,
+      "train": 450,
+      "train_word": 431,
+      "restored_vi": 205,
+      "train_gloss": 8,
+      "train_phrase": 7,
+      "train_sentence": 4
+    },
+    "o_du": {
+      "all": 45,
+      "train": 41,
+      "train_word": 38,
+      "train_sentence": 1,
+      "train_phrase": 2,
+      "extra_test": 4
+    },
+    "ro_mam": {
+      "all": 46,
+      "train": 41,
+      "train_word": 26,
+      "train_gloss": 13,
+      "extra_test": 5,
+      "train_sentence": 1,
+      "train_phrase": 1
+    },
+    "san_chay": {
+      "all": 56,
+      "train": 50,
+      "train_word": 50,
+      "extra_test": 6
+    },
+    "taoi": {
+      "all": 78,
+      "train": 70,
+      "train_word": 48,
+      "train_sentence": 10,
+      "train_phrase": 6,
+      "extra_test": 8,
+      "train_gloss": 6
+    },
+    "thai_den": {
+      "all": 233,
+      "review": 16,
+      "train": 195,
+      "train_sentence": 36,
+      "extra_test": 22,
+      "train_word": 143,
+      "train_phrase": 7,
+      "train_gloss": 9
+    },
+    "thai_trang": {
+      "all": 50,
+      "train": 45,
+      "train_word": 39,
+      "extra_test": 5,
+      "train_phrase": 2,
+      "train_gloss": 4
+    },
+    "thai_yo": {
+      "all": 448,
+      "extra_test": 45,
+      "train": 402,
+      "train_sentence": 375,
+      "train_phrase": 26,
+      "train_word": 1,
+      "review": 1
+    },
+    "tho": {
+      "all": 66,
+      "train": 59,
+      "train_word": 58,
+      "extra_test": 7,
+      "train_gloss": 1
+    },
+    "xodang": {
+      "all": 926,
+      "extra_test": 80,
+      "extra_validation": 80,
+      "train": 766,
+      "train_word": 527,
+      "restored_vi": 198,
+      "train_phrase": 68,
+      "train_sentence": 169,
+      "train_gloss": 2
+    },
+    "xtieng": {
+      "all": 62,
+      "train": 56,
+      "train_word": 49,
+      "extra_test": 6,
+      "train_sentence": 5,
+      "train_phrase": 1,
+      "train_gloss": 1
+    }
+  },
+  "review_reasons": {
+    "oversize": 3598,
+    "shared_sentence": 636,
+    "held_bad_text|digit_conflict": 2,
+    "length_ratio": 60,
+    "held_bad_text|near_copy": 23,
+    "held_check_encoding": 2,
+    "held_near_copy": 9,
+    "held_digit_conflict": 1,
+    "held_ocr_suspect": 1,
+    "bad_text|digit_conflict": 9,
+    "v2_quarantine": 2819,
+    "near_copy": 711,
+    "duplicate": 7863,
+    "same_language_holdout": 4084,
+    "digit_conflict": 4014,
+    "ocr_suspect": 10,
+    "placeholder": 1,
+    "check_encoding": 2,
+    "bad_text|empty_key|near_copy": 1,
+    "bad_text|empty_key": 3,
+    "bad_text": 8,
+    "digit_conflict|oversize": 1068,
+    "digit_conflict|length_ratio": 19,
+    "digit_conflict|length_ratio|oversize": 10,
+    "digit_conflict|ocr_suspect": 15,
+    "private_pattern": 4,
+    "near_copy|oversize": 12,
+    "bad_text|near_copy": 10,
+    "length_ratio|short_synthetic": 1,
+    "digit_conflict|private_pattern": 1,
+    "length_ratio|oversize": 4,
+    "digit_conflict|near_copy|oversize": 2,
+    "digit_conflict|oversize|private_pattern": 1,
+    "digit_conflict|ocr_suspect|oversize": 2
+  }
+}

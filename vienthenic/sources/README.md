@@ -4,7 +4,11 @@ ViEnThenic dùng cho bài tập nghiên cứu và giáo dục phi thương mại
 
 ## Dữ liệu bàn giao
 
-Từ điển và Parquet chứa cùng 107.878 cặp chính của tập train v3. Nhóm đã chuẩn hóa Unicode NFC, khoảng trắng và dấu câu tiếng Việt, lọc trùng và rủi ro, phân loại tác vụ, chia lại 26 mã và lập chỉ mục. Dùng chính tệp v3_train.parquet để xác định thành viên tập train v3. Cột split có thể phản ánh cách chia cũ. Không ghép với test của phiên bản cũ để báo cáo kết quả mới.
+[Bảng tổng v3](../../data/raw/trace_ethnic_v3/TRACE_Ethnic_v3.parquet) chứa 407.224 dòng, gồm 36.511 dòng LacViet-MT, 10.027 dòng ViKhoMT và 360.686 dòng BARTBahnar. Dùng các cột `source_id`, `source_url`, `doc_id`, `member`, `source_row`, `license_spdx` và `license_note` để truy xuất nguồn theo ID khi có thông tin. Có 119 dòng LicenseRef-OHCHR-UDHR và 360.686 dòng NOASSERTION trong bảng tổng. Chưa xác minh được đầy đủ quyền phân phối lại các văn bản này.
+
+## Phạm vi của từ điển
+
+Các số dưới đây chỉ tính tập chính. Từ điển và v3_train.parquet chứa cùng 107.878 cặp chính của tập train v3. Nhóm đã chuẩn hóa Unicode NFC, khoảng trắng và dấu câu tiếng Việt, lọc trùng và rủi ro, phân loại tác vụ, chia lại 26 mã và lập chỉ mục. Dùng chính tệp v3_train.parquet để xác định thành viên tập train v3. Cột split có thể phản ánh cách chia cũ. Không ghép với test của phiên bản cũ để báo cáo kết quả mới.
 
 | Nguồn | Cặp | Điều kiện và ghi công |
 |---|---:|---|
