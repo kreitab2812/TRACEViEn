@@ -8,7 +8,7 @@ Cài [Git LFS](https://git-lfs.com/) và Python 3.11. Dùng thư mục mới đ�
 
 ```sh
 git lfs install
-git clone --single-branch --branch branch-ViEnthenic https://github.com/kreitab2812/TRACEViEnThnic.git ViEnThenic
+git clone https://github.com/kreitab2812/ViEnThnic.git ViEnThenic
 cd ViEnThenic
 git lfs pull
 git lfs fsck
